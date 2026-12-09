@@ -151,7 +151,7 @@ summary .i{width:18px;height:18px;vertical-align:-4px;margin:0 6px 0 2px;color:v
 .chip button:hover{background:color-mix(in srgb,var(--hot) 14%,transparent);color:var(--hot)}
 .chip button .i{width:14px;height:14px;color:inherit}
 .av{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:1}
-.av.big{width:58px;height:58px;font-size:20px;box-shadow:0 0 0 3px rgb(255 255 255/.4)}
+.av.lg{width:58px;height:58px;font-size:20px;box-shadow:0 0 0 3px rgb(255 255 255/.4)}
 .who{display:inline-flex;align-items:center;gap:8px}
 /* duties */
 .split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -312,7 +312,7 @@ function applyTheme(){const r=document.documentElement;if(theme)r.dataset.theme=
 const AVC=['#A84E2A','#5B6C25','#835505','#2F6A70','#7A4570','#6B523E','#993A2B','#46617F'];
 function av(id,big){const m=S.mos[id];if(!m)return '';const w=String(m.name||'').replace(/^dr\.?\s*/i,'').split(/\s+/).filter(x=>x&&!/^(bin|binti|bt|b\.|a\/l|a\/p|s\/o|d\/o|@)$/i.test(x));
   const k=(m.no!=null&&m.no!==''&&isFinite(+m.no))?Math.abs(Math.round(+m.no)):[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
-  return `<i class="av${big?' big':''}" style="background:${AVC[k%AVC.length]}" aria-hidden="true">${esc(((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase())}</i>`}
+  return `<i class="av${big?' lg':''}" style="background:${AVC[k%AVC.length]}" aria-hidden="true">${esc(((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase())}</i>`}
 const DEF={header:'KK Alor Gajah · MO duty list',areas:['Bilik 1','Bilik 2','Bilik 3','Bilik 4','Bilik 5','Bilik 6','Bilik 7','TB clinic (AM) | Wed','PPD (PM) | Thu','Fundus (AM) | Fri'],weekends:false,closed:'',quota:3,mchPer:2,mchLunch:true,mch:{}};
 const LK='kkag-mo-hub-v1';
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
