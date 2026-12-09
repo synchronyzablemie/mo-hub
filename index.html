@@ -27,11 +27,11 @@
 --olive:light-dark(#5F6F2E,#B2C47A);--hot:light-dark(#A8322A,#FF9A86);
 --hd1:light-dark(#A24A28,#5E2E19);--hd2:light-dark(#7E361C,#3A1D10);
 --sh:light-dark(rgb(90 60 30/.10),rgb(0 0 0/.35));
---t-today:light-dark(#92640E,#EBC067);--t-find:light-dark(#2F6A70,#8CCBD1);--t-duties:light-dark(#56682A,#B4C77C);--t-leave:light-dark(#A84E2A,#EE9B73);--t-lunch:light-dark(#993A2B,#F4A08F);--t-mch:light-dark(#7A4570,#E2A9D6);--t-roster:light-dark(#6B523E,#D3BFA9);
+--t-today:light-dark(#92640E,#EBC067);--t-find:light-dark(#2F6A70,#8CCBD1);--t-duties:light-dark(#56682A,#B4C77C);--t-leave:light-dark(#A84E2A,#EE9B73);--t-lunch:light-dark(#993A2B,#F4A08F);--t-mch:light-dark(#7A4570,#E2A9D6);--t-roster:light-dark(#6B523E,#D3BFA9);--t-requests:light-dark(#46617F,#A9BEDB);--t-status:light-dark(#3E6B57,#9FD1B8);--ph:light-dark(#8C2F4B,#F2A6BC);--phb:light-dark(#F5DCE3,#46222D);
 --al:light-dark(#835505,#F0C46A);--alb:light-dark(#F7E5BF,#45351A);--mc:light-dark(#9E3328,#F5A497);--mcb:light-dark(#F6D9D2,#4A241F);--el:light-dark(#7B3F6E,#E6AEDA);--elb:light-dark(#F0DCEA,#3F2639);--cr:light-dark(#4E6220,#C0D684);--crb:light-dark(#E2EBCB,#2E3A1A);--mt:light-dark(#2D6067,#95D0D6);--mtb:light-dark(#D4E8E8,#1C3538);--ot:light-dark(#66503E,#D3C0AC);--otb:light-dark(#ECE1D4,#3A2E25);
 --c:var(--pri)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.t-today{--c:var(--t-today)}.t-find{--c:var(--t-find)}.t-duties{--c:var(--t-duties)}.t-leave{--c:var(--t-leave)}.t-lunch{--c:var(--t-lunch)}.t-mch{--c:var(--t-mch)}.t-roster{--c:var(--t-roster)}
+.t-today{--c:var(--t-today)}.t-find{--c:var(--t-find)}.t-duties{--c:var(--t-duties)}.t-leave{--c:var(--t-leave)}.t-lunch{--c:var(--t-lunch)}.t-mch{--c:var(--t-mch)}.t-roster{--c:var(--t-roster)}.t-requests{--c:var(--t-requests)}.t-status{--c:var(--t-status)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -207,6 +207,49 @@ header{padding:14px 16px 76px}header p{display:none}.brand{gap:10px}.brand .logo
 .board .lc>.ill{width:62px;height:62px;padding:7px;right:12px;top:12px}.board .lc small{margin-right:70px}.board .who{margin-right:70px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack tr+tr{border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
 .lt tr{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center}.lt tr+tr{border-top:1px solid var(--line)}.lt td{border:0;padding:7px 12px}.lt td:last-child{grid-column:1/-1;padding-top:0}.lt tr.now{background:color-mix(in srgb,var(--t-today) 12%,var(--surf))}}
+
+.tabs a{position:relative}
+.bdg{position:absolute;top:3px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--hot);color:var(--on);font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.bdg[hidden]{display:none}
+.cal .ph{background:var(--phb)}.cal .ph b{color:var(--ph)}.cal .td.ph b{color:var(--on)}
+.cal .n.ph{color:var(--ph);background:color-mix(in srgb,var(--ph) 14%,var(--surf))}
+.cal .n .i{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
+.cal .n.pend{border:1.5px dashed color-mix(in srgb,var(--mut) 70%,transparent);background:none;color:var(--mut)}
+.chip.ph{color:var(--ph);background:var(--phb);border-color:color-mix(in srgb,var(--ph) 25%,transparent)}
+.chip.pend{border-style:dashed;color:var(--mut);background:none}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.st .i{width:14px;height:14px}
+.st.pending{color:var(--al);background:var(--alb)}.st.approved{color:var(--cr);background:var(--crb)}.st.rejected{color:var(--mc);background:var(--mcb)}.st.cancelled{color:var(--ot);background:var(--otb)}
+.hols{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.hol{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:start;background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.hol.past{opacity:.55}
+.hol .d{border-radius:14px;background:var(--phb);color:var(--ph);text-align:center;padding:6px 4px;font-weight:800;line-height:1.1}
+.hol .d small{display:block;font-size:11.5px;font-weight:700}
+.hol .d b{display:block;font-size:24px}
+.hol h4{margin:0;font-size:14.5px;line-height:1.35}
+.hol h4 span{display:block;font-weight:600}
+.hol p{margin:4px 0 6px;font-size:13px;color:var(--mut)}
+.hol .brg{display:flex;flex-wrap:wrap;gap:6px}
+.hol .brg button{min-height:34px;font-size:12.5px;padding:4px 10px;text-align:left}
+.hol .brg button.full{color:var(--hot)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:0 0 16px}
+.stat{all:unset;box-sizing:border-box;cursor:pointer;border-radius:18px;padding:10px 14px;background:var(--surf);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.stat b{font-size:28px;line-height:1.1;font-weight:800}
+.stat span{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.stat .i{width:16px;height:16px}
+.stat:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.stat[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surf))}
+.stat.al b,.stat.al span{color:var(--al)}.stat.mc b,.stat.mc span{color:var(--mc)}.stat.el b,.stat.el span{color:var(--el)}.stat.cr b,.stat.cr span{color:var(--cr)}.stat.mt b,.stat.mt span{color:var(--mt)}.stat.ot b,.stat.ot span{color:var(--ot)}.stat.in b,.stat.in span{color:var(--t-status)}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(9px,1fr));gap:2px;min-width:170px}
+.strip i{height:22px;border-radius:5px;background:color-mix(in srgb,var(--t-status) 14%,var(--surf));border:1px solid var(--line)}
+.strip i.we{background:var(--soft);opacity:.6}.strip i.ph{background:var(--phb);border-color:color-mix(in srgb,var(--ph) 40%,transparent)}
+.strip i.al{background:var(--al);border-color:var(--al)}.strip i.mc{background:var(--mc);border-color:var(--mc)}.strip i.el{background:var(--el);border-color:var(--el)}.strip i.cr{background:var(--cr);border-color:var(--cr)}.strip i.mt{background:var(--mt);border-color:var(--mt)}.strip i.ot{background:var(--ot);border-color:var(--ot)}
+.strip i.d0{outline:2px solid var(--ink);outline-offset:1px}
+.shead{display:grid;grid-template-columns:repeat(14,minmax(9px,1fr));gap:2px;font-size:10px;color:var(--mut);text-align:center;font-weight:700;min-width:170px}
+.inclinic{color:var(--t-status);font-weight:700;display:inline-flex;gap:5px;align-items:center}.inclinic .i{width:15px;height:15px}
+.joinf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px}
+.sb .mob{display:none}
+@media(max-width:760px){.sb tr{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 10px;padding:10px 12px}.sb td{padding:0!important}.sb td::before{display:none}.sb td:nth-child(3),.sb td:nth-child(4),.sb td.mob{grid-column:1/-1}.sb td.num{display:none}.sb td.mob{display:block;font-size:12.5px;color:var(--mut)}.sb .shead{display:none}}
 </style>
 <script>try{const t=localStorage.getItem('mohub-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -220,6 +263,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <symbol id="i-caltoday" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-lunch" viewBox="0 0 24 24"><path d="M5.5 3v5.5a2.5 2.5 0 0 0 5 0V3M8 3v18"/><path d="M17 21v-8.5M17 12.5c-1.9 0-3-2.3-3-4.8S15.2 3 17 3s3 2.2 3 4.7-1.1 4.8-3 4.8z"/></symbol>
 <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M9.5 16.2a3.6 3.6 0 0 0 5 0"/><path d="M9.3 12h.01M14.7 12h.01" stroke-width="2.8"/><path d="M12 5c-.2-1.6.8-2.6 2.3-2.3"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.6A2.2 2.2 0 0 1 8.1 4h7.8A2.2 2.2 0 0 1 18 5.6l2.5 7.9"/><path d="M3.5 13.5V18A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-4.5h-5a3.5 3.5 0 0 1-7 0z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 11 0l2.5-1v10l-2.5 1c-4 2-7-2-11 0"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M8.5 11.6h.01M12 11.6h.01M15.5 11.6h.01" stroke-width="2.6"/></symbol>
@@ -272,7 +319,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="hbar"><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo"/></svg><div><h1>KK Alor Gajah · Medical Officer Hub</h1><p>Leave, courses, daily duties, lunch call and MCH rotation in one place</p></div></div><div id="who"></div></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections">
-<a href="#today" class="t-today"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span>Today</a><a href="#find" class="t-find"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span>Find MO</a><a href="#duties" class="t-duties"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></span>Daily duties</a><a href="#leave" class="t-leave"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></span>Leave &amp; courses</a><a href="#lunch" class="t-lunch"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-lunch"/></svg></span>Lunch call</a><a href="#mch" class="t-mch"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-baby"/></svg></span>MCH</a><a href="#roster" class="t-roster"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg></span>MOs &amp; settings</a>
+<a href="#today" class="t-today"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span>Today</a><a href="#status" class="t-status"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span>MO status</a><a href="#find" class="t-find"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span>Find MO</a><a href="#duties" class="t-duties"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></span>Daily duties</a><a href="#leave" class="t-leave"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></span>Leave &amp; courses</a><a href="#requests" class="t-requests"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg></span>Requests<span class="bdg" id="bdg-requests" hidden></span></a><a href="#lunch" class="t-lunch"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-lunch"/></svg></span>Lunch call</a><a href="#mch" class="t-mch"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-baby"/></svg></span>MCH</a><a href="#roster" class="t-roster"><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg></span>MOs &amp; settings<span class="bdg" id="bdg-roster" hidden></span></a>
 </nav>
 <main id="view"><p class="mut">Loading saved data…</p></main>
 <div id="toast" role="status"></div>
@@ -302,10 +349,19 @@ const fmt=(s,o)=>pd(s).toLocaleDateString('en-GB',o||{weekday:'short',day:'numer
 const longD=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const TODAY=ds(new Date());
+
+/* Public holidays for Melaka, from the official Malaysian government list (kabinet.gov.my, Hari Kelepasan Am 2027).
+   "may change" = Islamic/lunar dates the government may adjust; "expected" = replacement days under the Holidays Act. */
+const HOLS=[['2026-12-25','Christmas'],['2027-01-01',"New Year's Day"],['2027-02-06','Chinese New Year'],['2027-02-07','Chinese New Year (day 2)'],['2027-02-08','Chinese New Year replacement holiday (expected)'],
+['2027-02-20','Hari Pengisytiharan Tarikh Kemerdekaan (Melaka)'],['2027-03-10','Hari Raya Aidilfitri (may change)'],['2027-03-11','Hari Raya Aidilfitri day 2 (may change)'],['2027-03-12','Hari Raya Aidilfitri day 3, Melaka (may change)'],
+['2027-05-01','Labour Day'],['2027-05-17','Hari Raya Haji (may change)'],['2027-05-20','Wesak Day'],['2027-06-06','Awal Muharram (may change)'],['2027-06-07',"Agong's Birthday"],['2027-06-08','Awal Muharram replacement holiday (expected)'],
+['2027-08-15','Maulidur Rasul'],['2027-08-16','Maulidur Rasul replacement holiday (expected)'],['2027-08-24',"Yang di-Pertua Negeri Melaka's Birthday"],['2027-08-31','National Day'],['2027-09-16','Malaysia Day'],['2027-10-28','Deepavali (may change)'],['2027-12-25','Christmas']];
+const ROLES={mo:'MO: view + request leave',edit:'Can edit',view:'View only'};
+const RST={pending:['Waiting','info'],approved:['Approved','check'],rejected:['Not approved','x'],cancelled:['Cancelled','undo']};
 const TYPES={AL:{l:'Annual leave',c:'al',i:'umb'},MC:{l:'Sick leave (MC)',c:'mc',i:'thermo'},EL:{l:'Emergency leave',c:'el',i:'alert'},CR:{l:'Course',c:'cr',i:'cap'},MT:{l:'Meeting',c:'mt',i:'board'},OT:{l:'Other (out of clinic)',c:'ot',i:'dots'}};
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ill=n=>`<svg class="ill" aria-hidden="true"><use href="#il-${n}"/></svg>`;
-const HERO={today:'today',find:'find',duties:'duty',leave:'leave',lunch:'lunch',mch:'mch',roster:'team'};
+const HERO={status:'team',requests:'leave',today:'today',find:'find',duties:'duty',leave:'leave',lunch:'lunch',mch:'mch',roster:'team'};
 const hero=(t,title,sub)=>`<div class="hero t-${t}"><div><h2>${title}</h2>${sub?`<p>${sub}</p>`:''}</div>${ill(HERO[t])}</div>`;
 const TK='mohub-theme',TH={'':['auto','Auto (follows your device)'],light:['sun','Light'],dark:['moon','Dark']};let theme='';try{theme=localStorage.getItem(TK)||'';if(!TH[theme])theme=''}catch(e){}
 function applyTheme(){const r=document.documentElement;if(theme)r.dataset.theme=theme;else delete r.dataset.theme}
@@ -317,14 +373,15 @@ const DEF={header:'KK Alor Gajah · MO duty list',areas:['Bilik 1','Bilik 2','Bi
 const LK='kkag-mo-hub-v1';
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const tmplFor=d=>{const w=WD[pd(d).getDay()];return (S.cfg.areas||[]).map(l=>{const[n,dd]=String(l).split('|');const days=dd?dd.split(/[,\s]+/).filter(Boolean).map(x=>x.slice(0,1).toUpperCase()+x.slice(1,3).toLowerCase()):null;return{n:n.trim(),days}}).filter(x=>x.n&&(!x.days||x.days.includes(w))).map(x=>({area:x.n,mos:[],note:''}))};
-let S={mos:{},leaves:{},tasks:{},lunch:{},cfg:{...DEF}};
-let db=null,mode='connecting',slow=false,loaded={},me=null,myRole=null,isAdmin=false,unsubs=[],members={},instEvt=null;
+let S={mos:{},leaves:{},tasks:{},lunch:{},requests:{},cfg:{...DEF}};
+let db=null,mode='connecting',slow=false,loaded={},me=null,myRole=null,isAdmin=false,unsubs=[],members={},joins={},myMo=null,myJoin=null,instEvt=null;
+let stD=TODAY,stF='',reqForm={type:'AL',from:'',to:''},reqMsg='';
 let tab='today',calM=TODAY.slice(0,7),lunchM=TODAY.slice(0,7),taskDate=TODAY,sumY=+TODAY.slice(0,4),mchY=+TODAY.slice(0,4),editMch=null;
 let taskDraft={},dirty={},saveT={},pending=false,leaveMsg='',leaveForm={type:'AL',from:TODAY,to:TODAY};
 const view=document.getElementById('view');
 
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
-const ready=()=>mode==='db'&&['mos','leaves','tasks','lunch','cfg'].every(k=>loaded[k]);
+const ready=()=>mode==='db'&&['mos','leaves','tasks','lunch','requests','cfg'].every(k=>loaded[k]);
 const canWrite=()=>isAdmin||myRole==='edit';
 async function put(coll,id,obj){
   if(!ready()){toast('Still loading, try again in a moment');return}
@@ -341,12 +398,15 @@ async function del(coll,id){
 }
 
 /* ---------- derived data ---------- */
-let closed=new Map(),onDay=new Map(),lunchCache={};
+let closed=new Map(),onDay=new Map(),pendDay=new Map(),lunchCache={};
 function derive(){
   closed=new Map();String(S.cfg.closed||'').split('\n').forEach(l=>{const m=l.match(/(\d{4}-\d{2}-\d{2})\s*(.*)/);if(m)closed.set(m[1],m[2].trim()||'Clinic closed')});
   onDay=new Map();
   for(const[id,L]of Object.entries(S.leaves)){if(!L||!L.from)continue;const to=L.to&&L.to>=L.from?L.to:L.from;let n=0;
     for(let s=L.from;s<=to&&n<400;s=addD(s,1),n++){if(!onDay.has(s))onDay.set(s,[]);onDay.get(s).push({...L,id})}}
+  pendDay=new Map();
+  for(const[id,r]of Object.entries(S.requests)){if(!r||r.status!=='pending'||!r.from)continue;let n=0;
+    for(let s=r.from;s<=(r.to||r.from)&&n<400;s=addD(s,1),n++){if(!pendDay.has(s))pendDay.set(s,[]);pendDay.get(s).push({...r,id})}}
   lunchCache={};
 }
 const isWork=s=>!isWE(s)&&!closed.has(s);
@@ -390,11 +450,16 @@ function render(){
   document.getElementById('who').innerHTML=`<button class="thm" data-act="theme" aria-label="Colour theme: ${TH[theme][1]}. Tap to change." title="Colour theme: ${TH[theme][1]}">${ic(TH[theme][0])}</button>`+(me?`<span class="em">${esc(me.email||'')}</span><button data-act="signout">${ic('logout')}Sign out</button>`:'')+(instEvt?`<button data-act="install">${ic('download')}Install app</button>`:'');
   if(mode==='setup'){view.innerHTML='<div class="card">'+ill('welcome')+'<h2>Not connected yet</h2><p>This copy of the app has no database settings. Add your Firebase settings at the top of index.html.</p></div>';return}
   if(mode==='signin'){view.innerHTML=`<div class="card">${ill('welcome')}<h2>Welcome to MO Hub</h2><p>Sign in with the Google account your admin added to the MO Hub.</p><button class="pri" data-act="signin">${ic('login')}Sign in with Google</button></div>`;return}
-  if(mode==='denied'){view.innerHTML=`<div class="card">${ill('welcome')}<h2>Not on the list yet</h2><p>${esc(me&&me.email||'This account')} doesn't have access. Ask the admin to add this email under MOs &amp; settings, then tap Try again.</p><div class="row"><button class="pri" data-act="retry">${ic('reset')}Try again</button><button data-act="signout2">${ic('logout')}Use another account</button></div></div>`;return}
+  if(mode==='denied'){view.innerHTML=`<div class="card">${ill('welcome')}${myJoin?`<h2>Request sent</h2><p>You asked to join as <b>${esc(myJoin.name)}</b>${myJoin.at?' on '+esc(fmt(myJoin.at)):''}. The admin will let you in. Tap Try again once they have.</p>`
+    :`<h2>Not on the list yet</h2><p>${esc(me&&me.email||'This account')} doesn't have access yet. Type your name and ask to join. The admin will see your request and let you in.</p><form id="joinform" class="joinf"><label style="flex:1 1 260px">Your full name<input name="jname" required maxlength="100" autocomplete="name" placeholder="Dr. …"></label><button class="pri">${ic('send')}Ask to join</button></form>`}
+    <div class="row" style="margin-top:12px"><button${myJoin?' class="pri"':''} data-act="retry">${ic('reset')}Try again</button><button data-act="signout2">${ic('logout')}Use another account</button></div></div>`;return}
   if(mode==='connecting')h+=`<div class="banner">${ic('info')}<span>Connecting to your saved data…</span></div>`;
   if(mode==='db'&&ready()&&myRole==='view'&&!isAdmin)h+=`<div class="banner">${ic('lock')}<span>You have view-only access.</span></div>`;
+  if(mode==='db'&&ready()&&myRole==='mo'&&!isAdmin&&tab==='today')h+=`<div class="banner">${ic('inbox')}<span>${myMo&&S.mos[myMo]?`Welcome, ${esc(nm(myMo))}. You can see everything here. To take leave or go on a course, send a request under <a href="#requests">Requests</a>.`:`Your account isn't linked to your name yet. Ask the admin to link it, then you can request leave.`}</span></div>`;
   if(mode==='db'&&loaded.mos&&!Object.keys(S.mos).length)h+=`<div class="banner">${ic('users')}<span>No MOs yet. Add them under <a href="#roster">MOs &amp; settings</a>. You can paste the whole list at once.</span></div>`;
-  h+=({today:vToday,duties:vDuties,leave:vLeave,lunch:vLunch,mch:vMch,roster:vRoster,find:vFind}[tab]||vToday)();
+  h+=({today:vToday,status:vStatus,requests:vRequests,duties:vDuties,leave:vLeave,lunch:vLunch,mch:vMch,roster:vRoster,find:vFind}[tab]||vToday)();
+  const bd=(k,n)=>{const e=document.getElementById('bdg-'+k);if(e){e.hidden=!n;e.textContent=n||'';e.setAttribute('aria-label',n+' waiting')}};
+  bd('requests',mode==='db'?Object.values(S.requests).filter(r=>r.status==='pending'&&(canWrite()||(myMo&&r.mo===myMo))).length:0);bd('roster',isAdmin?Object.keys(joins).length:0);
   view.innerHTML=h;
   if(typeof ddEl!=='undefined'&&ddEl&&!document.contains(ddEl))ddHide();
 }
@@ -407,8 +472,10 @@ function offBlock(s){
 function vToday(){
   const lc=lunchOn(TODAY),q=+S.cfg.quota||3,n=alCount(TODAY),nx=nextLunchDays(addD(TODAY,1),6);
   const mch=mchOf(+TODAY.slice(0,4));
-  const T=[['duties','duty',"Today's duty list",'Edit it, then copy to WhatsApp'],['leave','leave','Add leave or course','Annual leave, MC, EL, courses, meetings'],['lunch','lunch','Lunch call','See or swap the rotation'],['find','find','Find an MO','Leave, lunch calls and MCH years'],['mch','mch','MCH rotation','Doctors for each year'],['roster','team','MOs & settings','Names, duty template, holidays']];
-  return hero('today',esc(longD(TODAY)),isWork(TODAY)?'Working day':esc(closed.get(TODAY)||'Weekend'))+`
+  const T=[['status','team','MO status board',"Who's on leave, course, EL or MC"],['requests','leave','Request leave','Ask for leave; plan around holidays'],['duties','duty',"Today's duty list",'Edit it, then copy to WhatsApp'],['leave','leave','Add leave or course','Annual leave, MC, EL, courses, meetings'],['lunch','lunch','Lunch call','See or swap the rotation'],['find','find','Find an MO','Leave, lunch calls and MCH years'],['mch','mch','MCH rotation','Doctors for each year'],['roster','team','MOs & settings','Names, duty template, holidays']];
+  const nh=[...closed.keys()].filter(s=>s>TODAY).sort()[0],pc=canWrite()?Object.values(S.requests).filter(r=>r.status==='pending').length:0,jc=isAdmin?Object.keys(joins).length:0;
+  return (pc?`<div class="banner">${ic('inbox')}<span>${pc} leave request${pc>1?'s are':' is'} waiting for a decision. <a href="#requests">Review</a></span></div>`:'')+(jc?`<div class="banner">${ic('userplus')}<span>${jc} ${jc>1?'people are':'person is'} asking to join MO Hub. <a href="#roster">See who</a></span></div>`:'')
+  +hero('today',esc(longD(TODAY)),(isWork(TODAY)?'Working day':esc(closed.get(TODAY)||'Weekend'))+(nh?` · Next public holiday: ${esc(fmt(nh))}, ${esc(closed.get(nh))}`:''))+`
   <div class="board t-lunch"><div class="lc">${ill('lunch')}<small>${ic('lunch')}Lunch call today</small><div class="who">${isLunchDay(TODAY)&&lc?av(lc,1):''}<div class="big">${isLunchDay(TODAY)?esc(lc?nm(lc):'Nobody available'):'No lunch call today'}</div></div>
   <div class="next">${nx.map(s=>`<span>${esc(fmt(s))}</span><span>${esc(lunchOn(s)?nm(lunchOn(s)):'–')}</span>`).join('')}</div></div>
   <div class="off"><span class="lbl">Annual leave quota today</span><div class="meter${n>=q?' full':''}">${Array.from({length:q},(_,i)=>`<i class="${i<n?'f':''}">${ic('umb')}</i>`).join('')}</div>
@@ -456,7 +523,7 @@ function vLeave(){
   let cal='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="h">${x}</div>`).join('');
   for(let i=0,s=start;i<42;i++,s=addD(s,1)){if(i>=35&&s.slice(0,7)!==calM)break;
     const L=offList(s),n=alCount(s),q=+S.cfg.quota||3;
-    cal+=`<div data-act="pickday" data-d="${s}" class="${s.slice(0,7)!==calM?'x ':''}${isWE(s)?'we ':''}${closed.has(s)?'cl ':''}${s===TODAY?'td':''}" title="${esc(closed.get(s)||'')}"><b>${+s.slice(8)}</b>${n?`<span class="q${n>=q?' full':''}">${n}/${q}</span>`:''}${closed.has(s)?'<span class="n">'+esc(closed.get(s))+'</span>':''}${L.map(x=>`<span class="n ${TYPES[x.type]?.c||''}">${esc(nm(x.mo).replace(/^Dr\. /,''))}</span>`).join('')}</div>`}
+    cal+=`<div data-act="pickday" data-d="${s}" class="${s.slice(0,7)!==calM?'x ':''}${isWE(s)?'we ':''}${closed.has(s)?'ph ':''}${s===TODAY?'td':''}" title="${esc(closed.get(s)||'')}"><b>${+s.slice(8)}</b>${n?`<span class="q${n>=q?' full':''}">${n}/${q}</span>`:''}${closed.has(s)?'<span class="n ph">'+ic('flag')+esc(closed.get(s))+'</span>':''}${L.map(x=>`<span class="n ${TYPES[x.type]?.c||''}">${esc(nm(x.mo).replace(/^Dr\. /,''))}</span>`).join('')}${(pendDay.get(s)||[]).map(x=>`<span class="n pend" title="Waiting for approval">${esc(nm(x.mo).replace(/^Dr\. /,''))}?</span>`).join('')}</div>`}
   cal+='</div>';
   const inMonth=Object.entries(S.leaves).map(([id,L])=>({id,...L})).filter(L=>L.from&&L.from.slice(0,7)<=calM&&(L.to||L.from).slice(0,7)>=calM).sort((a,b)=>a.from.localeCompare(b.from));
   const wd=L=>{let n=0;for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(isWork(s))n++;return n};
@@ -465,13 +532,14 @@ function vLeave(){
   return hero('leave','Leave, courses &amp; meetings',`Annual leave is capped at ${+S.cfg.quota||3} MOs a day. Sick leave, emergency leave, courses, meetings and other duties don't count toward the cap.`)+`
   <div class="split" style="margin-top:16px"><div>
   <div class="row" style="margin-bottom:10px;align-items:center"><button class="ico" data-act="mprev" aria-label="Previous month">${ic('left')}</button><h3 style="margin:0;flex:1;text-align:center">${ic('cal')}${esc(pd(first).toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}</h3><button class="ico" data-act="mnext" aria-label="Next month">${ic('right')}</button></div>
-  ${cal}<div class="legend">${Object.values(TYPES).map(t=>`<span class="chip ${t.c}">${ic(t.i)}${t.l}</span>`).join('')}<span class="mut">Tap a day to fill the form.</span></div></div>
+  ${cal}<div class="legend">${Object.values(TYPES).map(t=>`<span class="chip ${t.c}">${ic(t.i)}${t.l}</span>`).join('')}<span class="chip ph">${ic('flag')}Public holiday</span><span class="chip pend">Name? = request waiting</span><span class="mut">Tap a day to fill the form.</span></div></div>
   <form id="lform" class="panel"><h3 style="margin-top:0">${ic('plus')}Add leave, course or meeting</h3><div class="grid">
   <label>MO<input name="moq" data-combo="leave" autocomplete="off" required placeholder="Type MO name" value="${esc(f.mo&&S.mos[f.mo]?S.mos[f.mo].name:'')}"><input type="hidden" name="mo" value="${esc(f.mo||'')}"></label>
   <label>Type<select name="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${f.type===k?' selected':''}>${t.l}</option>`).join('')}</select></label>
   <label>From<input type="date" name="from" value="${esc(f.from)}" required></label><label>To<input type="date" name="to" value="${esc(f.to)}"></label></div>
   <label style="margin-top:12px">Course, meeting or note<input name="title" value="${esc(f.title||'')}" placeholder="e.g. BLS course, Hospital Melaka"></label>
   <div class="row" style="margin-top:12px"><button class="pri">${ic('plus')}Add</button></div>${leaveMsg}</form></div>
+  <h3>${ic('flag')}Public holidays ahead (Melaka)</h3><p class="mut">Long weekends and the single working days that join a holiday to a weekend. Tap a suggested day to fill the form; the numbers show how many annual leave places are already taken that day.</p>${holPlanner()}
   <h3>${ic('list')}Entries in ${esc(pd(first).toLocaleDateString('en-GB',{month:'long'}))}</h3>
   ${inMonth.length?`<table class="stack"><thead><tr><th>MO</th><th>Type</th><th>Dates</th><th class="num">Working days</th><th>Note</th><th></th></tr></thead><tbody>${inMonth.map(L=>`<tr><td><span class="who">${av(L.mo)}${esc(nm(L.mo))}</span></td><td><span class="chip ${TYPES[L.type]?.c||''}">${TYPES[L.type]?ic(TYPES[L.type].i):''}${esc(TYPES[L.type]?.l||L.type)}</span></td><td>${esc(fmt(L.from))}${L.to&&L.to!==L.from?' – '+esc(fmt(L.to)):''}</td><td class="num">${wd(L)}</td><td>${esc(L.title||'')}</td><td><button class="sm r" data-act="del" data-c="leaves" data-id="${esc(L.id)}">${ic('trash')}Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No entries this month.</p>'}
   <div class="row" style="margin-top:26px;align-items:center"><h3 style="margin:0;flex:1">${ic('users')}Totals for ${sumY} (working days)</h3><button class="sm ico" data-act="yprev" aria-label="Previous year">${ic('left')}</button><button class="sm ico" data-act="ynext" aria-label="Next year">${ic('right')}</button></div>
@@ -492,6 +560,119 @@ function addLeave(fd){
   leaveMsg=`<p class="ok">Added ${esc(TYPES[f.type].l.toLowerCase())} for ${esc(nm(f.mo))}.</p>`;
   leaveForm={type:f.type,from:f.from,to:f.from};
   put('leaves',gid(),{...f,added:TODAY});
+}
+
+
+/* public holiday planner */
+const runEnd=(s,dir)=>{let k=0;while(!isWork(addD(s,dir))&&k++<20)s=addD(s,dir);return s};
+const spanN=(a,b)=>Math.round((pd(b)-pd(a))/864e5)+1;
+const rng=(a,b)=>a===b?fmt(a):fmt(a)+' – '+fmt(b);
+function holBlocks(from,to){const out=[],seen=new Set();
+  for(const s of [...closed.keys()].filter(x=>x>=from&&x<=to).sort()){if(seen.has(s))continue;
+    const a=runEnd(s,-1),b=runEnd(s,1),hs=[];for(let d=a;d<=b;d=addD(d,1))if(closed.has(d)){hs.push(d);seen.add(d)}
+    const br=[];const p=addD(a,-1),n=addD(b,1);
+    if(isWork(p)&&!isWork(addD(p,-1)))br.push({d:p,a:runEnd(addD(p,-1),-1),b});
+    if(isWork(n)&&!isWork(addD(n,1)))br.push({d:n,a,b:runEnd(addD(n,1),1)});
+    out.push({a,b,hs,br})}
+  return out}
+function holPlanner(){
+  const miss=HOLS.filter(([d])=>d>=TODAY&&!closed.has(d)).length,q=+S.cfg.quota||3,bl=holBlocks(TODAY,addD(TODAY,400));
+  const load=miss&&canWrite()?`<div class="banner">${ic('flag')}<span>${miss} official Malaysia + Melaka holidays are not in the app yet. <button class="sm" data-act="holload">${ic('plus')}Add them</button></span></div>`:'';
+  if(!bl.length)return load+'<p class="mut">No public holidays saved yet.</p>';
+  return load+`<div class="hols">${bl.map(B=>{const h=B.hs[0],n=spanN(B.a,B.b),we=B.hs.every(isWE);
+    return `<div class="hol"><div class="d"><small>${esc(fmt(h,{weekday:'short'}))}</small><b>${+h.slice(8)}</b><small>${esc(fmt(h,{month:'short',year:'2-digit'}))}</small></div><div>
+    <h4>${B.hs.map(d=>`<span>${B.hs.length>1?esc(fmt(d,{weekday:'short',day:'numeric'}))+' · ':''}${esc(closed.get(d))}</span>`).join('')}</h4>
+    <p>${n>=3?`${n} days off in a row: ${esc(rng(B.a,B.b))}`:we?'Falls on a weekend':`Falls on a ${esc(fmt(h,{weekday:'long'}))}`}</p>
+    ${B.br.length?`<div class="brg">${B.br.map(x=>{const c=alCount(x.d),f=c>=q;return `<button class="sm${f?' full':''}" data-act="pickday" data-d="${x.d}">${ic('umb')}Take ${esc(fmt(x.d))} → ${spanN(x.a,x.b)} days off · AL ${c}/${q}${f?' full':''}</button>`}).join('')}</div>`:''}</div></div>`}).join('')}</div>`;
+}
+
+/* status board: every MO at a glance */
+function vStatus(){
+  const d=stD,y=+d.slice(0,4),q=+S.cfg.quota||3,by=new Map();offList(d).forEach(x=>{if(!by.has(x.mo))by.set(x.mo,[]);by.get(x.mo).push(x)});
+  const mos=activeMos(d),days=Array.from({length:14},(_,i)=>addD(d,i));
+  const ent=Object.entries(S.leaves).map(([id,L])=>({id,...L})).filter(L=>L.from&&L.mo);
+  const tot={};ent.forEach(L=>{const t=tot[L.mo]||(tot[L.mo]={});for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(s.startsWith(y+'-')&&isWork(s))t[L.type]=(t[L.type]||0)+1});
+  const typeOn=(id,s)=>{const x=offList(s).find(x=>x.mo===id);return x?x.type:null};
+  let rows=mos.map(m=>({m,now:by.get(m.id)||[],up:ent.filter(L=>L.mo===m.id&&L.from>d).sort((a,b)=>a.from.localeCompare(b.from)),pend:Object.values(S.requests).filter(r=>r.mo===m.id&&r.status==='pending'&&(r.to||r.from)>=d)}));
+  const cnt=k=>rows.filter(r=>r.now.some(x=>x.type===k)).length,inC=rows.filter(r=>!r.now.length).length;
+  if(stF==='IN')rows=rows.filter(r=>!r.now.length);else if(stF)rows=rows.filter(r=>days.some(s=>typeOn(r.m.id,s)===stF));
+  const card=(k,c,i,l,n)=>`<button class="stat ${c}" data-act="stf" data-f="${k}" aria-pressed="${stF===k}"><b>${n}</b><span>${ic(i)}${l}</span></button>`;
+  const ln=L=>`<span class="chip ${TYPES[L.type]?.c||''}">${TYPES[L.type]?ic(TYPES[L.type].i):''}${esc(TYPES[L.type]?.l||L.type)}</span> ${esc(rng(L.from,L.to||L.from))}${L.title?' · '+esc(L.title):''}`;
+  return hero('status','MO status board',"Every MO's leave, course, emergency leave and sick leave on one page. Tap a box to show only those MOs. The strip shows the next 14 days.")+`
+  <div class="row" style="margin:0 0 14px;align-items:end"><button class="ico" data-act="stprev" aria-label="Previous day">${ic('left')}</button><label style="flex:0 1 200px">Date<input type="date" id="stdate" value="${d}"></label><button class="ico" data-act="stnext" aria-label="Next day">${ic('right')}</button><button data-act="sttoday">${ic('caltoday')}Today</button><span class="mut" style="align-self:center">${esc(longD(d))}${closed.has(d)?' · '+esc(closed.get(d)):isWE(d)?' · weekend':''}</span></div>
+  <div class="stats">${card('','',"users",'All MOs',mos.length)}${card('IN','in','check','In clinic',inC)}${card('AL','al','umb',`Annual leave (${cnt('AL')}/${q})`,cnt('AL'))}${card('MC','mc','thermo','Sick leave',cnt('MC'))}${card('EL','el','alert','Emergency',cnt('EL'))}${card('CR','cr','cap','Course',cnt('CR'))}${card('MT','mt','board','Meeting',cnt('MT'))}${card('OT','ot','dots','Other',cnt('OT'))}</div>
+  ${stF&&stF!=='IN'?`<p class="mut">Showing MOs with ${esc(TYPES[stF].l.toLowerCase())} on ${esc(fmt(d))} or in the 14 days after. <button class="sm" data-act="stf" data-f="">${ic('x')}Show all</button></p>`:''}
+  <div class="scroll"><table class="stack sb"><thead><tr><th>MO</th><th>On ${esc(fmt(d))}</th><th><div class="shead">${days.map(s=>`<span>${esc(WD[pd(s).getDay()][0])}</span>`).join('')}</div></th><th>Coming up</th><th class="num">AL ${y}</th><th class="num">MC</th><th class="num">EL</th><th class="num">Course days</th></tr></thead><tbody>
+  ${rows.map(({m,now,up,pend})=>{const t=tot[m.id]||{};return `<tr><td><span class="who">${av(m.id)}${esc(nm(m.id))}</span></td>
+  <td>${now.length?now.map(x=>`<span class="chip ${TYPES[x.type]?.c||''}">${TYPES[x.type]?ic(TYPES[x.type].i):''}${esc(TYPES[x.type]?.l||x.type)}</span>${x.title?` <span class="mut">${esc(x.title)}</span>`:''}<div class="mut" style="font-size:12.5px">${esc(rng(x.from,x.to||x.from))}</div>`).join(''):`<span class="inclinic">${ic('check')}In clinic</span>`}</td>
+  <td><div class="strip">${days.map((s,i)=>{const k=typeOn(m.id,s);return `<i class="${k?TYPES[k].c:closed.has(s)?'ph':isWE(s)?'we':''}${i?'':' d0'}" title="${esc(fmt(s)+': '+(k?TYPES[k].l:closed.has(s)?closed.get(s):isWE(s)?'Weekend':'In clinic'))}"></i>`}).join('')}</div></td>
+  <td style="font-size:13.5px">${up.slice(0,2).map(L=>`<div>${ln(L)}</div>`).join('')}${up.length>2?`<div class="mut">+${up.length-2} more</div>`:''}${pend.map(r=>`<div><span class="chip pend">${esc(TYPES[r.type]?.l||r.type)} request</span> ${esc(rng(r.from,r.to||r.from))}</div>`).join('')}${!up.length&&!pend.length?'<span class="mut">Nothing booked</span>':''}</td>
+  <td class="num">${t.AL||0}</td><td class="num">${t.MC||0}</td><td class="num">${t.EL||0}</td><td class="num">${t.CR||0}</td><td class="mob">${y} working days: AL ${t.AL||0} · MC ${t.MC||0} · EL ${t.EL||0} · Course ${t.CR||0}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">No MOs match.</td></tr>`}</tbody></table></div>
+  <div class="legend">${Object.values(TYPES).map(t=>`<span class="chip ${t.c}">${ic(t.i)}${t.l}</span>`).join('')}<span class="chip ph">${ic('flag')}Public holiday</span><span class="mut">Totals count working days in ${y}.</span></div>`;
+}
+
+/* leave requests */
+function reqCheck(f,exceptReq){const days=[];for(let s=f.from;s<=(f.to||f.from)&&days.length<400;s=addD(s,1))days.push(s);const q=+S.cfg.quota||3;
+  return{days,wd:days.filter(isWork).length,clash:days.filter(s=>offList(s).some(x=>x.mo===f.mo)),
+    mine:days.filter(s=>(pendDay.get(s)||[]).some(x=>x.mo===f.mo&&x.id!==exceptReq)),
+    full:f.type==='AL'?days.filter(s=>isWork(s)&&alCount(s,f.mo)>=q):[],
+    peak:Math.max(0,...days.filter(isWork).map(s=>alCount(s,f.mo))),
+    others:new Set(days.flatMap(s=>(pendDay.get(s)||[]).filter(x=>x.mo!==f.mo&&x.type==='AL'&&f.type==='AL').map(x=>x.id))).size}}
+const fmtList=xs=>xs.slice(0,5).map(s=>fmt(s)).join(', ')+(xs.length>5?' and more':'');
+function reqRow(r,ed){const c=reqCheck(r,r.id),q=+S.cfg.quota||3,st=RST[r.status]||[r.status,'info'],own=(myMo&&r.mo===myMo)||(me&&r.email===String(me.email||'').toLowerCase());
+  const warn=r.status==='pending'?(c.clash.length?`<div class="err" style="margin:4px 0 0;font-size:13px">Already has leave on ${esc(fmtList(c.clash))}</div>`:c.full.length?`<div class="err" style="margin:4px 0 0;font-size:13px">AL quota full on ${esc(fmtList(c.full))}</div>`:r.type==='AL'?`<div class="mut" style="font-size:12.5px">Busiest day: ${c.peak}/${q} on AL${c.others?` · ${c.others} other request${c.others>1?'s':''} overlap`:''}</div>`:''):'';
+  return `<tr><td><span class="who">${av(r.mo)}${esc(nm(r.mo))}</span></td><td><span class="chip ${TYPES[r.type]?.c||''}">${TYPES[r.type]?ic(TYPES[r.type].i):''}${esc(TYPES[r.type]?.l||r.type)}</span></td><td>${esc(rng(r.from,r.to||r.from))}${warn}</td><td class="num">${c.wd}</td><td>${esc(r.title||'')}${r.reason?`<div class="mut" style="font-size:13px">Reason: ${esc(r.reason)}</div>`:''}</td><td><span class="st ${esc(r.status)}">${ic(st[1])}${esc(st[0])}</span>${r.created?`<div class="mut" style="font-size:12px">Sent ${esc(fmt(r.created.slice(0,10)))}</div>`:''}</td>
+  <td>${r.status==='pending'&&ed?`<div class="row" style="gap:6px"><button class="sm pri" data-act="rqok" data-id="${esc(r.id)}">${ic('check')}Approve</button><input data-reason="${esc(r.id)}" placeholder="Reason (optional)" aria-label="Reason if not approved" style="flex:1 1 120px;min-height:36px"><button class="sm r" data-act="rqno" data-id="${esc(r.id)}">${ic('x')}Not approve</button></div>`:r.status==='pending'&&own?`<button class="sm" data-act="rqcancel" data-id="${esc(r.id)}">${ic('undo')}Cancel request</button>`:''}</td></tr>`}
+const reqTable=(xs,ed)=>xs.length?`<table class="stack"><thead><tr><th>MO</th><th>Type</th><th>Dates</th><th class="num">Working days</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>${xs.map(r=>reqRow(r,ed)).join('')}</tbody></table>`:'<p class="mut">None.</p>';
+function vRequests(){
+  const ed=canWrite(),mine=myMo&&S.mos[myMo],f=reqForm,R=Object.entries(S.requests).map(([id,r])=>({id,...r})).filter(r=>r.from);
+  const em=me?String(me.email||'').toLowerCase():'';
+  const pend=R.filter(r=>r.status==='pending').sort((a,b)=>a.from.localeCompare(b.from));
+  const own=R.filter(r=>(myMo&&r.mo===myMo)||r.email===em).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+  const done=R.filter(r=>r.status!=='pending').sort((a,b)=>String(b.decidedAt||'').localeCompare(String(a.decidedAt||''))).slice(0,25);
+  const canAsk=ed||mine;const fmo=f.mo&&S.mos[f.mo]?f.mo:(mine?myMo:'');
+  const form=canAsk?`<form id="rform" class="panel"><h3 style="margin-top:0">${ic('send')}Request leave or a course</h3><div class="grid">
+  ${ed?`<label>MO<input name="moq" data-combo="req" autocomplete="off" required placeholder="Type MO name" value="${esc(fmo?S.mos[fmo].name:'')}"><input type="hidden" name="mo" value="${esc(fmo)}"></label>`:`<label>MO<input value="${esc(S.mos[myMo].name)}" disabled></label>`}
+  <label>Type<select name="type">${Object.entries(TYPES).filter(([k])=>k!=='MC').map(([k,t])=>`<option value="${k}"${f.type===k?' selected':''}>${t.l}</option>`).join('')}</select></label>
+  <label>From<input type="date" name="from" value="${esc(f.from)}" min="${TODAY}" required></label><label>To<input type="date" name="to" value="${esc(f.to)}" min="${TODAY}"></label></div>
+  <label style="margin-top:12px">Note for the approver<input name="title" maxlength="200" value="${esc(f.title||'')}" placeholder="e.g. Balik kampung; BLS course at Hospital Melaka"></label>
+  <div class="row" style="margin-top:12px"><button class="pri">${ic('send')}Send request</button></div>${reqMsg}
+  <p class="mut" style="margin-bottom:0">Annual leave is capped at ${+S.cfg.quota||3} MOs a day. The request is checked against the cap and goes to the admin for approval. Sick leave is recorded by the admin.</p></form>`
+  :`<div class="panel"><h3 style="margin-top:0">${ic('lock')}Not linked yet</h3><p>Your sign-in isn't linked to your name in the MO list yet. Ask the admin to link it under MOs &amp; settings, then you can send requests here.</p></div>`;
+  return hero('requests','Leave requests',ed?'MOs send requests here. Approving one adds it to the leave calendar after checking the annual leave cap again.':'Ask for annual leave, a course or a meeting. You will see here when it is approved.')+`
+  <div class="split" style="margin-top:16px"><div>${form}</div><div><h3 style="margin-top:0">${ic('flag')}Public holidays ahead</h3><p class="mut">Tap a suggested day to put it in the form.</p>${holPlanner()}</div></div>
+  ${ed?`<h3>${ic('inbox')}Waiting for a decision (${pend.length})</h3>${reqTable(pend,true)}`:''}
+  ${own.length||!ed?`<h3>${ic('list')}My requests</h3>${reqTable(own,ed)}`:''}
+  ${ed?`<h3>${ic('check')}Recently decided</h3>${reqTable(done,false)}`:''}`;
+}
+function sendReq(fd){
+  const ed=canWrite();let mo=myMo;
+  if(ed){const q=(fd.get('moq')||'').trim(),hid=fd.get('mo');mo=(hid&&S.mos[hid]&&S.mos[hid].name===q)?hid:findMo(q)}
+  const f={mo,type:fd.get('type'),from:fd.get('from'),to:fd.get('to')||fd.get('from'),title:(fd.get('title')||'').trim().slice(0,200)};
+  reqForm={...f};const bad=m=>{reqMsg=`<p class="err">${esc(m)}</p>`;render()};
+  if(!f.mo||!S.mos[f.mo])return bad(ed?'Type an MO name from the list.':'Your account is not linked to an MO yet.');
+  if(!f.from)return bad('Choose a start date.');if(f.to<f.from)return bad('The end date is before the start date.');
+  if(!TYPES[f.type])return bad('Choose a type.');
+  const c=reqCheck(f);
+  if(!c.wd)return bad('Those dates are all weekends or public holidays, so no leave is needed.');
+  if(c.clash.length)return bad(`${nm(f.mo)} already has leave or a course on ${fmtList(c.clash)}.`);
+  if(c.mine.length)return bad(`There is already a request waiting for ${fmtList(c.mine)}. Cancel it first if you want to change it.`);
+  if(c.full.length)return bad(`Annual leave quota is full (${+S.cfg.quota||3} MOs) on ${fmtList(c.full)}. Choose other dates.`);
+  const doc={...f,email:String(me.email||'').toLowerCase(),status:'pending',created:new Date().toISOString()};
+  db.doc('requests/'+gid()).set(doc).then(()=>{reqMsg=`<p class="ok">Request sent for ${esc(rng(f.from,f.to))} (${c.wd} working day${c.wd>1?'s':''}).${c.others?` ${c.others} other request${c.others>1?'s':''} also ask for some of these days.`:''}</p>`;reqForm={type:f.type,from:'',to:''};render()}).catch(e=>bad('Not sent: '+e.message));
+}
+async function decideReq(id,ok,reason){
+  const r=S.requests[id];if(!r||r.status!=='pending'||!canWrite())return;
+  const base={mo:r.mo,type:r.type,from:r.from,to:r.to||r.from,title:r.title||'',email:r.email||'',status:r.status,created:r.created||''};
+  const when=new Date().toISOString(),by=String(me&&me.email||'').toLowerCase();
+  if(!ok){try{await db.doc('requests/'+id).set({...base,status:'rejected',decidedBy:by,decidedAt:when,reason:String(reason||'').slice(0,200)});toast('Marked as not approved')}catch(e){toast('Not saved: '+e.message)}return}
+  const c=reqCheck(base,id);
+  if(c.clash.length){toast(nm(r.mo)+' already has leave on '+fmtList(c.clash));return}
+  if(c.full.length){toast('Annual leave quota is full on '+fmtList(c.full));return}
+  const lid=gid(),bt=db.batch();
+  bt.set(db.doc('leaves/'+lid),{mo:base.mo,type:base.type,from:base.from,to:base.to,title:base.title,added:TODAY,req:id});
+  bt.set(db.doc('requests/'+id),{...base,status:'approved',decidedBy:by,decidedAt:when,leaveId:lid});
+  try{await bt.commit();toast('Approved and added to the calendar')}catch(e){toast('Not saved: '+e.message)}
 }
 
 /* lunch */
@@ -552,10 +733,14 @@ function mProfile(id){
 }
 
 /* who can sign in (admin only) */
-function vMembers(){const list=Object.entries(members).sort((a,b)=>a[0].localeCompare(b[0]));
-  return `<h3>${ic('lock')}Who can sign in</h3><p class="mut">Only these Google accounts can open the app. "Can edit" can change records; "View only" can just look. You are the admin.</p>
-  <div class="row" style="margin-bottom:10px"><label style="flex:1 1 260px">Email<input name="memail" type="email" autocomplete="off" placeholder="colleague@gmail.com"></label><label style="flex:0 1 160px">Access<select name="mrole"><option value="edit">Can edit</option><option value="view">View only</option></select></label><button class="pri" data-act="addmem">${ic('plus')}Add</button></div>
-  ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>Access</th><th></th></tr></thead><tbody>${list.map(([em,m])=>`<tr><td>${esc(em)}</td><td><select data-act="mrole2" data-id="${esc(em)}" aria-label="Access"><option value="edit"${m.role!=='view'?' selected':''}>Can edit</option><option value="view"${m.role==='view'?' selected':''}>View only</option></select></td><td><button class="sm r" data-act="rmmem" data-id="${esc(em)}">${ic('x')}Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nobody added yet.</p>'}`}
+const roleSel=(v,attrs)=>`<select ${attrs}>${Object.entries(ROLES).map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('')}</select>`;
+const moSel=(v,attrs)=>`<select ${attrs}><option value="">Not linked to an MO</option>${allMos().map(m=>`<option value="${esc(m.id)}"${v===m.id?' selected':''}>${esc((m.no??'')+'. '+nm(m.id))}</option>`).join('')}</select>`;
+function vMembers(){const list=Object.entries(members).sort((a,b)=>a[0].localeCompare(b[0])),J=Object.entries(joins).sort((a,b)=>String(a[1].at||'').localeCompare(String(b[1].at||'')));
+  return `${J.length?`<h3>${ic('userplus')}Asking to join (${J.length})</h3><p class="mut">These people signed in and asked for access. Check the name, pick the matching MO, then let them in.</p>
+  <table class="stack"><thead><tr><th>Email</th><th>Name they typed</th><th>MO</th><th>Access</th><th></th></tr></thead><tbody>${J.map(([em,j])=>`<tr data-em="${esc(em)}"><td>${esc(em)}</td><td>${esc(j.name||'')}${j.at?`<div class="mut" style="font-size:12px">${esc(fmt(j.at))}</div>`:''}</td><td>${moSel(findMo(j.name||'')||'','name="jmo" aria-label="MO"')}</td><td>${roleSel('mo','name="jrole" aria-label="Access"')}</td><td><div class="row" style="gap:6px"><button class="sm pri" data-act="jok" data-id="${esc(em)}">${ic('check')}Let in</button><button class="sm r" data-act="jno" data-id="${esc(em)}">${ic('x')}Dismiss</button></div></td></tr>`).join('')}</tbody></table>`:''}
+  <h3>${ic('lock')}Who can sign in</h3><p class="mut">Only these Google accounts can open the app. "MO" can see everything and send leave requests. "Can edit" can change records and approve requests. Link each account to its MO so their requests carry the right name. You are the admin; add your own email too if you want to link yourself to an MO. MOs who are not listed can open the app link, sign in and tap "Ask to join".</p>
+  <div class="row" style="margin-bottom:10px;align-items:end"><label style="flex:1 1 240px">Email<input name="memail" type="email" autocomplete="off" placeholder="colleague@gmail.com"></label><label style="flex:1 1 200px">MO${moSel('','name="mmo"')}</label><label style="flex:0 1 210px">Access${roleSel('mo','name="mrole"')}</label><button class="pri" data-act="addmem">${ic('plus')}Add</button></div>
+  ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>MO</th><th>Access</th><th></th></tr></thead><tbody>${list.map(([em,m])=>`<tr><td>${esc(em)}</td><td>${moSel(m.mo||'',`data-act="mmo2" data-id="${esc(em)}" aria-label="MO"`)}</td><td>${roleSel(m.role==='view'||m.role==='mo'?m.role:'edit',`data-act="mrole2" data-id="${esc(em)}" aria-label="Access"`)}</td><td><button class="sm r" data-act="rmmem" data-id="${esc(em)}">${ic('x')}Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nobody added yet.</p>'}`}
 
 /* roster + settings */
 function vRoster(){
@@ -574,7 +759,7 @@ function vRoster(){
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:20px;min-height:20px" name="weekends"${c.weekends?' checked':''}>Lunch call on weekends too</label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:20px;min-height:20px" name="mchLunch"${c.mchLunch?' checked':''}>MCH doctors also do lunch call</label>
   <div class="grid" style="margin-top:12px"><label>Duty template (one per line; add "| Wed" for duties on certain days only)<textarea name="areas">${esc((c.areas||[]).join('\n'))}</textarea></label>
-  <label>Public holidays / clinic closed (one per line: 2026-12-25 Christmas)<textarea name="closed">${esc(c.closed||'')}</textarea></label></div>
+  <label>Public holidays / clinic closed (one per line: 2026-12-25 Christmas)<textarea name="closed">${esc(c.closed||'')}</textarea><button type="button" class="sm" data-act="holload" style="margin-top:6px">${ic('flag')}Add official Malaysia + Melaka holidays</button></label></div>
   <div class="row" style="margin-top:12px"><button class="pri">${ic('check')}Save settings</button></div></form>${isAdmin?vMembers():''}`;
 }
 
@@ -589,11 +774,16 @@ view.addEventListener('change',e=>{const el=e.target,a=el.dataset.act;
   if(el.id==='tdate'&&el.value){taskDate=el.value;render();return}
   if(a==='mchk'){const y=el.dataset.y,set=new Set(mchOf(y));el.checked?set.add(el.value):set.delete(el.value);put('cfg',null,{mch:{...(S.cfg.mch||{}),[y]:[...set]}})}
   if(a==='mrole2'){db.doc('members/'+el.dataset.id).set({...members[el.dataset.id],role:el.value}).catch(e=>toast(e.message));return}
+  if(a==='mmo2'){const o={...members[el.dataset.id]};if(el.value)o.mo=el.value;else delete o.mo;db.doc('members/'+el.dataset.id).set(o).catch(e=>toast(e.message));return}
+  if(el.id==='stdate'&&el.value){stD=el.value;render();return}
   if(a==='mo'){const id=el.dataset.id,f=el.dataset.f;if(!S.mos[id])return;let v=el.value.trim();if(f==='no')v=v===''?null:+v;if(f==='name'&&!v)return;put('mos',id,{...S.mos[id],[f]:v})}
-  if(el.form&&el.form.id==='lform'&&(el.name==='from')){const t=el.form.elements.to;if(!t.value||t.value<el.value)t.value=el.value}
+  if(el.form&&(el.form.id==='lform'||el.form.id==='rform')&&(el.name==='from')){const t=el.form.elements.to;if(!t.value||t.value<el.value)t.value=el.value}
 });
 view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new FormData(f);
   if(f.id==='lform')addLeave(fd);
+  if(f.id==='rform')sendReq(fd);
+  if(f.id==='joinform'){const name=String(fd.get('jname')||'').trim().slice(0,100),em=String(me&&me.email||'').toLowerCase();if(!name||!em)return;
+    db.doc('joins/'+em).set({name,at:TODAY}).then(()=>{myJoin={name,at:TODAY};render()}).catch(e=>toast('Not sent: '+e.message))}
   if(f.id==='bulkform'){
     if(!ready()||!canWrite()){toast('You have view-only access.');return}
     const lines=String(fd.get('list')||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -608,9 +798,9 @@ view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new Fo
 });
 const shiftM=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
 async function onAct(e){
-  const pick=e.target.closest('[data-act=pickday]');if(pick){leaveForm={...leaveForm,from:pick.dataset.d,to:pick.dataset.d};leaveMsg='';render();document.getElementById('lform')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const pick=e.target.closest('[data-act=pickday]');if(pick){const d=pick.dataset.d;if(tab==='requests'){reqForm={...reqForm,type:pick.closest('.hol')?'AL':reqForm.type,from:d,to:d};reqMsg='';render();document.getElementById('rform')?.scrollIntoView({behavior:'smooth',block:'start'})}else{leaveForm={...leaveForm,from:d,to:d,...(pick.closest('.hol')?{type:'AL'}:{})};leaveMsg='';render();document.getElementById('lform')?.scrollIntoView({behavior:'smooth',block:'start'})}return}
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
-  const go={dprev:()=>taskDate=addD(taskDate,-1),dnext:()=>taskDate=addD(taskDate,1),dtoday:()=>taskDate=TODAY,mprev:()=>calM=shiftM(calM,-1),mnext:()=>calM=shiftM(calM,1),lprev:()=>lunchM=shiftM(lunchM,-1),lnext:()=>lunchM=shiftM(lunchM,1),yprev:()=>sumY--,ynext:()=>sumY++,cprev:()=>mchY--,cnext:()=>mchY++,medit:()=>editMch=+b.dataset.y,mdone:()=>editMch=null};
+  const go={dprev:()=>taskDate=addD(taskDate,-1),dnext:()=>taskDate=addD(taskDate,1),dtoday:()=>taskDate=TODAY,mprev:()=>calM=shiftM(calM,-1),mnext:()=>calM=shiftM(calM,1),lprev:()=>lunchM=shiftM(lunchM,-1),lnext:()=>lunchM=shiftM(lunchM,1),yprev:()=>sumY--,ynext:()=>sumY++,cprev:()=>mchY--,cnext:()=>mchY++,stprev:()=>stD=addD(stD,-1),stnext:()=>stD=addD(stD,1),sttoday:()=>stD=TODAY,stf:()=>stF=stF===b.dataset.f?'':b.dataset.f,medit:()=>editMch=+b.dataset.y,mdone:()=>editMch=null};
   if(go[a]){go[a]();render();return}
   if(a==='lauto'){del('lunch',b.dataset.d);return}
   if(a==='pickmo'){selMo=b.dataset.id;render();return}
@@ -619,7 +809,15 @@ async function onAct(e){
   if(a==='theme'){theme={'':'light',light:'dark',dark:''}[theme];try{theme?localStorage.setItem(TK,theme):localStorage.removeItem(TK)}catch(err){}applyTheme();render();toast('Colour theme: '+TH[theme][1]);return}
   if(a==='retry'){boot(me);return}
   if(a==='install'&&instEvt){instEvt.prompt();instEvt=null;render();return}
-  if(a==='addmem'){const f=b.closest('.row'),em=f.querySelector('[name=memail]').value.trim().toLowerCase(),role=f.querySelector('[name=mrole]').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Type a full email address');return}db.doc('members/'+em).set({role,added:TODAY}).then(()=>toast('Added '+em)).catch(e=>toast('Not saved: '+e.message));return}
+  if(a==='addmem'){const f=b.closest('.row'),em=f.querySelector('[name=memail]').value.trim().toLowerCase(),role=f.querySelector('[name=mrole]').value,mo=f.querySelector('[name=mmo]').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Type a full email address');return}db.doc('members/'+em).set({role,added:TODAY,...(mo?{mo}:{})}).then(()=>toast('Added '+em)).catch(e=>toast('Not saved: '+e.message));return}
+  if(a==='jok'){const tr=b.closest('tr'),em=b.dataset.id,mo=tr.querySelector('[name=jmo]').value,role=tr.querySelector('[name=jrole]').value;const bt=db.batch();bt.set(db.doc('members/'+em),{role,added:TODAY,...(mo?{mo}:{})});bt.delete(db.doc('joins/'+em));bt.commit().then(()=>toast('Let in '+em)).catch(e=>toast('Not saved: '+e.message));return}
+  if(a==='jno'){if(b.classList.contains('armed')){db.doc('joins/'+b.dataset.id).delete().catch(e=>toast(e.message))}else{b.classList.add('armed');b.innerHTML=ic('x')+'Tap again';setTimeout(()=>{b.classList.remove('armed');b.innerHTML=ic('x')+'Dismiss'},3000)}return}
+  if(a==='holload'){if(!ready()||!canWrite()){toast('Only editors can add holidays');return}const add=HOLS.filter(([d])=>!closed.has(d));if(!add.length){toast('All the official holidays are already in');return}
+    const lines=String(S.cfg.closed||'').split('\n').map(x=>x.trim()).filter(Boolean).concat(add.map(([d,n])=>d+' '+n)).sort();put('cfg',null,{closed:lines.join('\n')});toast('Added '+add.length+' public holidays');return}
+  if(a==='rqok'){decideReq(b.dataset.id,true);return}
+  if(a==='rqno'){const i=view.querySelector(`[data-reason="${CSS.escape(b.dataset.id)}"]`);decideReq(b.dataset.id,false,i?i.value.trim():'');return}
+  if(a==='rqcancel'){const r=S.requests[b.dataset.id];if(!r||r.status!=='pending')return;if(!b.classList.contains('armed')){b.classList.add('armed');b.innerHTML=ic('undo')+'Tap again';setTimeout(()=>{b.classList.remove('armed');b.innerHTML=ic('undo')+'Cancel request'},3000);return}
+    db.doc('requests/'+b.dataset.id).set({...r,status:'cancelled',decidedAt:new Date().toISOString()}).then(()=>toast('Request cancelled')).catch(e=>toast('Not saved: '+e.message));return}
   if(a==='rmmem'){if(b.classList.contains('armed')){db.doc('members/'+b.dataset.id).delete().catch(e=>toast(e.message))}else{b.classList.add('armed');b.innerHTML=ic('x')+'Tap again';setTimeout(()=>{b.classList.remove('armed');b.innerHTML=ic('x')+'Remove'},3000)}return}
   if(a==='rmrow'){draft(taskDate).rows.splice(rowIdx(b),1);render()}
   if(a==='addrow'){draft(taskDate).rows.push({area:'',mos:[],note:''});render()}
@@ -642,6 +840,7 @@ function ddHide(){dd.style.display='none';ddEl=null}
 function ddPick(id){const el=ddEl;if(!el||!S.mos[id])return;const k=el.dataset.combo;ddHide();
   if(k==='duty'){const off=offList(taskDate).find(x=>x.mo===id);if(off)toast(nm(id)+' is on '+TYPES[off.type].l.toLowerCase()+' that day');const r=draft(taskDate).rows[rowIdx(el)];if(!r.mos.includes(id))r.mos.push(id);el.value='';el.blur();render()}
   else if(k==='leave'){el.value=S.mos[id].name;el.form.elements.mo.value=id;leaveForm.mo=id}
+  else if(k==='req'){el.value=S.mos[id].name;el.form.elements.mo.value=id;reqForm.mo=id}
   else if(k==='lunch'){el.value='';el.blur();put('lunch',el.dataset.d,{mo:id})}
   else if(k==='find'){selMo=id;mq=S.mos[id].name;el.blur();render()}}
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('[data-combo]'))ddShow(e.target)});
@@ -655,29 +854,31 @@ document.addEventListener('keydown',e=>{if(!ddEl||e.target!==ddEl||dd.style.disp
   else if(e.key==='Escape')ddHide()});
 addEventListener('resize',()=>{if(ddEl)ddShow(ddEl)});
 
-function route(){const h=location.hash.slice(1);tab=['today','find','duties','leave','lunch','mch','roster'].includes(h)?h:'today';leaveMsg='';render();scrollTo(0,0);
+function route(){const h=location.hash.slice(1);tab=['today','status','find','duties','leave','requests','lunch','mch','roster'].includes(h)?h:'today';leaveMsg='';reqMsg='';render();scrollTo(0,0);
   const n=document.getElementById('tabs'),a=n&&n.querySelector('a.on');if(a)n.scrollLeft=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
 addEventListener('hashchange',route);
 
 /* ---------- storage: Firebase ---------- */
-function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];loaded={};members={}}
+function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];loaded={};members={};joins={};S.requests={}}
 async function boot(u){
-  stopSubs();me=u;isAdmin=false;myRole=null;
+  stopSubs();me=u;isAdmin=false;myRole=null;myMo=null;myJoin=null;
   if(!u){mode='signin';render();return}
   mode='connecting';render();
   const em=(u.email||'').toLowerCase(),RK='mohub-role-'+em;let cached=null,offline=false;try{cached=localStorage.getItem(RK)}catch(e){}
   /* only the admin may list members, so a successful list means this is the admin */
   try{await db.collection('members').limit(1).get({source:'server'});isAdmin=true}catch(e){if(e&&e.code==='unavailable')offline=true}
+  const rr=r=>r==='view'||r==='mo'?r:'edit';
+  if(!offline){try{const m=await db.doc('members/'+em).get({source:'server'});if(m.exists){const d=m.data()||{};myRole=rr(d.role);myMo=d.mo||null}}catch(e){if(e&&e.code==='unavailable')offline=true}}
   if(isAdmin)myRole='edit';
-  else if(!offline){try{const m=await db.doc('members/'+em).get({source:'server'});if(m.exists)myRole=(m.data().role==='view'?'view':'edit')}catch(e){if(e&&e.code==='unavailable')offline=true}}
-  if(offline&&cached){isAdmin=cached==='admin';myRole=cached==='view'?'view':'edit'}
-  if(!offline){try{localStorage.setItem(RK,isAdmin?'admin':(myRole||''))}catch(e){}}
-  if(!myRole){mode='denied';render();return}
+  if(offline&&cached){let c={};try{c=JSON.parse(cached)}catch(e){c={a:cached==='admin',r:cached}}if(c&&(c.a||c.r)){isAdmin=!!c.a;myRole=isAdmin?'edit':rr(c.r);myMo=c.mo||null}}
+  if(!offline){try{localStorage.setItem(RK,myRole?JSON.stringify({a:isAdmin,r:myRole,mo:myMo}):'')}catch(e){}}
+  if(!myRole){if(!offline){try{const j=await db.doc('joins/'+em).get({source:'server'});if(j.exists)myJoin=j.data()}catch(e){}}mode='denied';render();return}
   mode='db';render();
-  ['mos','leaves','tasks','lunch'].forEach(c=>unsubs.push(db.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});S[c]=o;loaded[c]=true;
+  ['mos','leaves','tasks','lunch','requests'].forEach(c=>unsubs.push(db.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});S[c]=o;loaded[c]=true;
     if(c==='tasks')for(const k in taskDraft)if(!dirty[k])delete taskDraft[k];derive();render()},err=>toast('Could not load '+c+': '+err.message))));
   unsubs.push(db.doc('cfg/main').onSnapshot(sn=>{S.cfg={...DEF,...(sn.exists?sn.data():{})};loaded.cfg=true;derive();render()},err=>toast('Could not load settings')));
-  if(isAdmin)unsubs.push(db.collection('members').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});members=o;if(tab==='roster')render()}));
+  if(isAdmin){unsubs.push(db.collection('members').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});members=o;if(tab==='roster')render()}));
+    unsubs.push(db.collection('joins').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});joins=o;render()},()=>{}))}
 }
 derive();route();
 if(!FIREBASE_CONFIG||!window.firebase){mode='setup';render()}
