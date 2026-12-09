@@ -249,6 +249,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .inclinic{color:var(--t-status);font-weight:700;display:inline-flex;gap:5px;align-items:center}.inclinic .i{width:15px;height:15px}
 .joinf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px}
 .sb .mob{display:none}
+.cal.avl div:not(.h){min-height:62px}.cal.avl .n.left{color:var(--cr);background:var(--crb)}.cal.avl .n.fl{color:var(--mc);background:var(--mcb)}
+.cal.avl .full{background:color-mix(in srgb,var(--mc) 10%,var(--surf));cursor:not-allowed}.cal.avl .shut{cursor:default;opacity:.45}.cal.avl .shut.ph{opacity:.7}
+.cal.avl .sel{box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surf))}
+.cal.avl div.full:hover,.cal.avl div.shut:hover{background:color-mix(in srgb,var(--mc) 10%,var(--surf))}
+.hol .brg button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:760px){.sb tr{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 10px;padding:10px 12px}.sb td{padding:0!important}.sb td::before{display:none}.sb td:nth-child(3),.sb td:nth-child(4),.sb td.mob{grid-column:1/-1}.sb td.num{display:none}.sb td.mob{display:block;font-size:12.5px;color:var(--mut)}.sb .shead{display:none}}
 </style>
 <script>try{const t=localStorage.getItem('mohub-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -417,6 +422,10 @@ const presentOn=(m,s)=>(!m.start||m.start<=s)&&(!m.end||m.end>=s);
 const activeMos=(s=TODAY)=>allMos().filter(m=>presentOn(m,s));
 const nm=id=>S.mos[id]?(S.mos[id].short||shortName(S.mos[id].name)):'(removed MO)';
 const offList=s=>onDay.get(s)||[];
+const addMon=(s,n)=>{const d=pd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ds(d)};
+const REQMAX=()=>addMon(TODAY,3);
+/* places taken = approved AL plus AL requests still waiting (first come, first served) */
+const alTaken=(s,except)=>new Set([...offList(s),...(pendDay.get(s)||[])].filter(x=>x.type==='AL'&&x.mo!==except).map(x=>x.mo)).size;
 const alCount=(s,except)=>new Set(offList(s).filter(x=>x.type==='AL'&&x.mo!==except).map(x=>x.mo)).size;
 const mchOf=y=>(S.cfg.mch&&S.cfg.mch[y])||[];
 
@@ -555,8 +564,8 @@ function addLeave(fd){
   const days=[];for(let s=f.from;s<=f.to&&days.length<400;s=addD(s,1))days.push(s);
   const clash=days.filter(s=>offList(s).some(x=>x.mo===f.mo));
   if(clash.length)return bad(`${nm(f.mo)} already has leave or a course on ${clash.slice(0,5).map(s=>fmt(s)).join(', ')}.`);
-  if(f.type==='AL'){const q=+S.cfg.quota||3,full=days.filter(s=>isWork(s)&&alCount(s,f.mo)>=q);
-    if(full.length)return bad(`Annual leave quota is full (${q} MOs) on ${full.slice(0,6).map(s=>fmt(s)).join(', ')}${full.length>6?' and more':''}. Choose other dates.`)}
+  if(f.type==='AL'){const q=+S.cfg.quota||3,full=days.filter(s=>isWork(s)&&alTaken(s,f.mo)>=q);
+    if(full.length)return bad(`Annual leave quota is full (${q} MOs, counting requests still waiting) on ${full.slice(0,6).map(s=>fmt(s)).join(', ')}${full.length>6?' and more':''}. Choose other dates, or decide the waiting requests first.`)}
   leaveMsg=`<p class="ok">Added ${esc(TYPES[f.type].l.toLowerCase())} for ${esc(nm(f.mo))}.</p>`;
   leaveForm={type:f.type,from:f.from,to:f.from};
   put('leaves',gid(),{...f,added:TODAY});
@@ -583,7 +592,7 @@ function holPlanner(){
     return `<div class="hol"><div class="d"><small>${esc(fmt(h,{weekday:'short'}))}</small><b>${+h.slice(8)}</b><small>${esc(fmt(h,{month:'short',year:'2-digit'}))}</small></div><div>
     <h4>${B.hs.map(d=>`<span>${B.hs.length>1?esc(fmt(d,{weekday:'short',day:'numeric'}))+' · ':''}${esc(closed.get(d))}</span>`).join('')}</h4>
     <p>${n>=3?`${n} days off in a row: ${esc(rng(B.a,B.b))}`:we?'Falls on a weekend':`Falls on a ${esc(fmt(h,{weekday:'long'}))}`}</p>
-    ${B.br.length?`<div class="brg">${B.br.map(x=>{const c=alCount(x.d),f=c>=q;return `<button class="sm${f?' full':''}" data-act="pickday" data-d="${x.d}">${ic('umb')}Take ${esc(fmt(x.d))} → ${spanN(x.a,x.b)} days off · AL ${c}/${q}${f?' full':''}</button>`}).join('')}</div>`:''}</div></div>`}).join('')}</div>`;
+    ${B.br.length?`<div class="brg">${B.br.map(x=>{const c=alTaken(x.d),f=c>=q,later=tab==='requests'&&x.d>REQMAX();return `<button class="sm${f?' full':''}" data-act="pickday" data-d="${x.d}"${f&&tab==='requests'?' disabled':''}>${ic('umb')}Take ${esc(fmt(x.d))} → ${spanN(x.a,x.b)} days off · ${f?'full':later?'requests open '+esc(fmt(addMon(x.d,-3))):`AL ${c}/${q}`}</button>`}).join('')}</div>`:''}</div></div>`}).join('')}</div>`;
 }
 
 /* status board: every MO at a glance */
@@ -611,11 +620,25 @@ function vStatus(){
   <div class="legend">${Object.values(TYPES).map(t=>`<span class="chip ${t.c}">${ic(t.i)}${t.l}</span>`).join('')}<span class="chip ph">${ic('flag')}Public holiday</span><span class="mut">Totals count working days in ${y}.</span></div>`;
 }
 
+/* 3-month availability calendar for requests */
+let avM=TODAY.slice(0,7),avFirst=null;
+function vAvail(){const mx=REQMAX(),q=+S.cfg.quota||3,first=avM+'-01',start=addD(first,-((pd(first).getDay()+6)%7)),f=reqForm;
+  let h='<div class="cal avl">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0,s=start;i<42;i++,s=addD(s,1)){if(i>=35&&s.slice(0,7)!==avM)break;
+    const out=s.slice(0,7)!==avM,inW=s>=TODAY&&s<=mx,work=isWork(s),t=work?alTaken(s,f.mo||myMo):0,full=t>=q,sel=f.from&&s>=f.from&&s<=(f.to||f.from);
+    const cls=[out?'x':'',isWE(s)?'we':'',closed.has(s)?'ph':'',s===TODAY?'td':'',inW&&work&&full?'full':'',!inW?'shut':'',sel?'sel':''].filter(Boolean).join(' ');
+    const lab=closed.has(s)?`<span class="n ph">${ic('flag')}${esc(closed.get(s))}</span>`:!inW||!work?'':full?'<span class="n fl">Full</span>':`<span class="n left">${q-t} left</span>`;
+    h+=`<div${inW&&work&&!full?` data-act="pickday" data-d="${s}"`:''} class="${cls}" title="${esc(closed.get(s)||(inW&&work?(full?'Full: no annual leave places left':(q-t)+' of '+q+' places left'):''))}"><b>${+s.slice(8)}</b>${lab}</div>`}
+  const lo=TODAY.slice(0,7),hi=mx.slice(0,7);
+  return `<div class="row" style="margin-bottom:10px;align-items:center"><button class="ico" data-act="avprev" aria-label="Previous month"${avM<=lo?' disabled':''}>${ic('left')}</button><h3 style="margin:0;flex:1;text-align:center">${ic('cal')}${esc(pd(first).toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}</h3><button class="ico" data-act="avnext" aria-label="Next month"${avM>=hi?' disabled':''}>${ic('right')}</button></div>${h}</div>
+  <div class="legend"><span class="chip cr">2 left = places open</span><span class="chip mc">Full = closed</span><span class="chip ph">${ic('flag')}Public holiday</span><span class="mut">Tap a start day, then an end day. Open until ${esc(fmt(mx))}.</span></div>`}
+
 /* leave requests */
 function reqCheck(f,exceptReq){const days=[];for(let s=f.from;s<=(f.to||f.from)&&days.length<400;s=addD(s,1))days.push(s);const q=+S.cfg.quota||3;
   return{days,wd:days.filter(isWork).length,clash:days.filter(s=>offList(s).some(x=>x.mo===f.mo)),
     mine:days.filter(s=>(pendDay.get(s)||[]).some(x=>x.mo===f.mo&&x.id!==exceptReq)),
     full:f.type==='AL'?days.filter(s=>isWork(s)&&alCount(s,f.mo)>=q):[],
+    taken:f.type==='AL'?days.filter(s=>isWork(s)&&alTaken(s,f.mo)>=q):[],
     peak:Math.max(0,...days.filter(isWork).map(s=>alCount(s,f.mo))),
     others:new Set(days.flatMap(s=>(pendDay.get(s)||[]).filter(x=>x.mo!==f.mo&&x.type==='AL'&&f.type==='AL').map(x=>x.id))).size}}
 const fmtList=xs=>xs.slice(0,5).map(s=>fmt(s)).join(', ')+(xs.length>5?' and more':'');
@@ -634,13 +657,14 @@ function vRequests(){
   const form=canAsk?`<form id="rform" class="panel"><h3 style="margin-top:0">${ic('send')}Request leave or a course</h3><div class="grid">
   ${ed?`<label>MO<input name="moq" data-combo="req" autocomplete="off" required placeholder="Type MO name" value="${esc(fmo?S.mos[fmo].name:'')}"><input type="hidden" name="mo" value="${esc(fmo)}"></label>`:`<label>MO<input value="${esc(S.mos[myMo].name)}" disabled></label>`}
   <label>Type<select name="type">${Object.entries(TYPES).filter(([k])=>k!=='MC').map(([k,t])=>`<option value="${k}"${f.type===k?' selected':''}>${t.l}</option>`).join('')}</select></label>
-  <label>From<input type="date" name="from" value="${esc(f.from)}" min="${TODAY}" required></label><label>To<input type="date" name="to" value="${esc(f.to)}" min="${TODAY}"></label></div>
+  <label>From<input type="date" name="from" value="${esc(f.from)}" min="${TODAY}" max="${REQMAX()}" required></label><label>To<input type="date" name="to" value="${esc(f.to)}" min="${TODAY}" max="${REQMAX()}"></label></div>
   <label style="margin-top:12px">Note for the approver<input name="title" maxlength="200" value="${esc(f.title||'')}" placeholder="e.g. Balik kampung; BLS course at Hospital Melaka"></label>
   <div class="row" style="margin-top:12px"><button class="pri">${ic('send')}Send request</button></div>${reqMsg}
-  <p class="mut" style="margin-bottom:0">Annual leave is capped at ${+S.cfg.quota||3} MOs a day. The request is checked against the cap and goes to the admin for approval. Sick leave is recorded by the admin.</p></form>`
+  <p class="mut" style="margin-bottom:0">Requests open up to 3 months ahead (until ${esc(fmt(REQMAX()))}). Annual leave is first come, first served: each day has ${+S.cfg.quota||3} places, and a waiting request holds its place. When a day is full it closes. Sick leave is recorded by the admin.</p></form>`
   :`<div class="panel"><h3 style="margin-top:0">${ic('lock')}Not linked yet</h3><p>Your sign-in isn't linked to your name in the MO list yet. Ask the admin to link it under MOs &amp; settings, then you can send requests here.</p></div>`;
   return hero('requests','Leave requests',ed?'MOs send requests here. Approving one adds it to the leave calendar after checking the annual leave cap again.':'Ask for annual leave, a course or a meeting. You will see here when it is approved.')+`
-  <div class="split" style="margin-top:16px"><div>${form}</div><div><h3 style="margin-top:0">${ic('flag')}Public holidays ahead</h3><p class="mut">Tap a suggested day to put it in the form.</p>${holPlanner()}</div></div>
+  <div class="split" style="margin-top:16px"><div>${form}</div><div>${canAsk?vAvail():''}</div></div>
+  <h3>${ic('flag')}Public holidays ahead</h3><p class="mut">Tap a suggested day to put it in the form.</p>${holPlanner()}
   ${ed?`<h3>${ic('inbox')}Waiting for a decision (${pend.length})</h3>${reqTable(pend,true)}`:''}
   ${own.length||!ed?`<h3>${ic('list')}My requests</h3>${reqTable(own,ed)}`:''}
   ${ed?`<h3>${ic('check')}Recently decided</h3>${reqTable(done,false)}`:''}`;
@@ -652,12 +676,14 @@ function sendReq(fd){
   reqForm={...f};const bad=m=>{reqMsg=`<p class="err">${esc(m)}</p>`;render()};
   if(!f.mo||!S.mos[f.mo])return bad(ed?'Type an MO name from the list.':'Your account is not linked to an MO yet.');
   if(!f.from)return bad('Choose a start date.');if(f.to<f.from)return bad('The end date is before the start date.');
+  if(f.from<TODAY)return bad('The start date has already passed.');
+  if(f.to>REQMAX())return bad(`Requests are open only up to 3 months ahead, until ${fmt(REQMAX())}. Dates after that open later.`);
   if(!TYPES[f.type])return bad('Choose a type.');
   const c=reqCheck(f);
   if(!c.wd)return bad('Those dates are all weekends or public holidays, so no leave is needed.');
   if(c.clash.length)return bad(`${nm(f.mo)} already has leave or a course on ${fmtList(c.clash)}.`);
   if(c.mine.length)return bad(`There is already a request waiting for ${fmtList(c.mine)}. Cancel it first if you want to change it.`);
-  if(c.full.length)return bad(`Annual leave quota is full (${+S.cfg.quota||3} MOs) on ${fmtList(c.full)}. Choose other dates.`);
+  if(c.taken.length)return bad(`${fmtList(c.taken)} ${c.taken.length>1?'are':'is'} full (${+S.cfg.quota||3} MOs already have annual leave or an earlier request). Choose other dates.`);
   const doc={...f,email:String(me.email||'').toLowerCase(),status:'pending',created:new Date().toISOString()};
   db.doc('requests/'+gid()).set(doc).then(()=>{reqMsg=`<p class="ok">Request sent for ${esc(rng(f.from,f.to))} (${c.wd} working day${c.wd>1?'s':''}).${c.others?` ${c.others} other request${c.others>1?'s':''} also ask for some of these days.`:''}</p>`;reqForm={type:f.type,from:'',to:''};render()}).catch(e=>bad('Not sent: '+e.message));
 }
@@ -798,9 +824,9 @@ view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new Fo
 });
 const shiftM=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
 async function onAct(e){
-  const pick=e.target.closest('[data-act=pickday]');if(pick){const d=pick.dataset.d;if(tab==='requests'){reqForm={...reqForm,type:pick.closest('.hol')?'AL':reqForm.type,from:d,to:d};reqMsg='';render();document.getElementById('rform')?.scrollIntoView({behavior:'smooth',block:'start'})}else{leaveForm={...leaveForm,from:d,to:d,...(pick.closest('.hol')?{type:'AL'}:{})};leaveMsg='';render();document.getElementById('lform')?.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const pick=e.target.closest('[data-act=pickday]');if(pick){const d=pick.dataset.d;if(tab==='requests'){const inCal=!!pick.closest('.cal'),f=reqForm;if(inCal&&avFirst&&d>avFirst){reqForm={...f,from:avFirst,to:d};avFirst=null}else{reqForm={...f,type:pick.closest('.hol')?'AL':f.type,from:d,to:d};avFirst=inCal?d:null}reqMsg='';render();if(!inCal)document.getElementById('rform')?.scrollIntoView({behavior:'smooth',block:'start'})}else{leaveForm={...leaveForm,from:d,to:d,...(pick.closest('.hol')?{type:'AL'}:{})};leaveMsg='';render();document.getElementById('lform')?.scrollIntoView({behavior:'smooth',block:'start'})}return}
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
-  const go={dprev:()=>taskDate=addD(taskDate,-1),dnext:()=>taskDate=addD(taskDate,1),dtoday:()=>taskDate=TODAY,mprev:()=>calM=shiftM(calM,-1),mnext:()=>calM=shiftM(calM,1),lprev:()=>lunchM=shiftM(lunchM,-1),lnext:()=>lunchM=shiftM(lunchM,1),yprev:()=>sumY--,ynext:()=>sumY++,cprev:()=>mchY--,cnext:()=>mchY++,stprev:()=>stD=addD(stD,-1),stnext:()=>stD=addD(stD,1),sttoday:()=>stD=TODAY,stf:()=>stF=stF===b.dataset.f?'':b.dataset.f,medit:()=>editMch=+b.dataset.y,mdone:()=>editMch=null};
+  const go={dprev:()=>taskDate=addD(taskDate,-1),dnext:()=>taskDate=addD(taskDate,1),dtoday:()=>taskDate=TODAY,mprev:()=>calM=shiftM(calM,-1),mnext:()=>calM=shiftM(calM,1),lprev:()=>lunchM=shiftM(lunchM,-1),lnext:()=>lunchM=shiftM(lunchM,1),yprev:()=>sumY--,ynext:()=>sumY++,cprev:()=>mchY--,cnext:()=>mchY++,stprev:()=>stD=addD(stD,-1),stnext:()=>stD=addD(stD,1),sttoday:()=>stD=TODAY,stf:()=>stF=stF===b.dataset.f?'':b.dataset.f,avprev:()=>avM=shiftM(avM,-1),avnext:()=>avM=shiftM(avM,1),medit:()=>editMch=+b.dataset.y,mdone:()=>editMch=null};
   if(go[a]){go[a]();render();return}
   if(a==='lauto'){del('lunch',b.dataset.d);return}
   if(a==='pickmo'){selMo=b.dataset.id;render();return}
