@@ -249,6 +249,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .inclinic{color:var(--t-status);font-weight:700;display:inline-flex;gap:5px;align-items:center}.inclinic .i{width:15px;height:15px}
 .joinf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px}
 .sb .mob{display:none}
+.portal #tabs{display:none}.portal header{padding-bottom:96px}.portal main{margin-top:-60px;position:relative;z-index:2}
 .cal.avl div:not(.h){min-height:62px}.cal.avl .n.left{color:var(--cr);background:var(--crb)}.cal.avl .n.fl{color:var(--mc);background:var(--mcb)}
 .cal.avl .full{background:color-mix(in srgb,var(--mc) 10%,var(--surf));cursor:not-allowed}.cal.avl .shut{cursor:default;opacity:.45}.cal.avl .shut.ph{opacity:.7}
 .cal.avl .sel{box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surf))}
@@ -354,6 +355,8 @@ const fmt=(s,o)=>pd(s).toLocaleDateString('en-GB',o||{weekday:'short',day:'numer
 const longD=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const TODAY=ds(new Date());
+const PORTAL=/[?&]portal\b/.test(location.search);
+if(PORTAL){document.documentElement.classList.add('portal');document.title='KK Alor Gajah · MO Leave Portal';const h=document.querySelector('header h1'),hp=document.querySelector('header .brand p');if(h)h.textContent='KK Alor Gajah · MO Leave Portal';if(hp)hp.textContent='Request annual leave, courses and meetings'}
 
 /* Public holidays for Melaka, from the official Malaysian government list (kabinet.gov.my, Hari Kelepasan Am 2027).
    "may change" = Islamic/lunar dates the government may adjust; "expected" = replacement days under the Holidays Act. */
@@ -458,7 +461,7 @@ function render(){
   let h='';
   document.getElementById('who').innerHTML=`<button class="thm" data-act="theme" aria-label="Colour theme: ${TH[theme][1]}. Tap to change." title="Colour theme: ${TH[theme][1]}">${ic(TH[theme][0])}</button>`+(me?`<span class="em">${esc(me.email||'')}</span><button data-act="signout">${ic('logout')}Sign out</button>`:'')+(instEvt?`<button data-act="install">${ic('download')}Install app</button>`:'');
   if(mode==='setup'){view.innerHTML='<div class="card">'+ill('welcome')+'<h2>Not connected yet</h2><p>This copy of the app has no database settings. Add your Firebase settings at the top of index.html.</p></div>';return}
-  if(mode==='signin'){view.innerHTML=`<div class="card">${ill('welcome')}<h2>Welcome to MO Hub</h2><p>Sign in with the Google account your admin added to the MO Hub.</p><button class="pri" data-act="signin">${ic('login')}Sign in with Google</button></div>`;return}
+  if(mode==='signin'){view.innerHTML=`<div class="card">${ill('welcome')}<h2>${PORTAL?'MO Leave Portal':'Welcome to MO Hub'}</h2><p>${PORTAL?'Sign in with your Google account to request leave. First time here? Sign in, then tap "Ask to join".':'Sign in with the Google account your admin added to the MO Hub.'}</p><button class="pri" data-act="signin">${ic('login')}Sign in with Google</button></div>`;return}
   if(mode==='denied'){view.innerHTML=`<div class="card">${ill('welcome')}${myJoin?`<h2>Request sent</h2><p>You asked to join as <b>${esc(myJoin.name)}</b>${myJoin.at?' on '+esc(fmt(myJoin.at)):''}. The admin will let you in. Tap Try again once they have.</p>`
     :`<h2>Not on the list yet</h2><p>${esc(me&&me.email||'This account')} doesn't have access yet. Type your name and ask to join. The admin will see your request and let you in.</p><form id="joinform" class="joinf"><label style="flex:1 1 260px">Your full name<input name="jname" required maxlength="100" autocomplete="name" placeholder="Dr. …"></label><button class="pri">${ic('send')}Ask to join</button></form>`}
     <div class="row" style="margin-top:12px"><button${myJoin?' class="pri"':''} data-act="retry">${ic('reset')}Try again</button><button data-act="signout2">${ic('logout')}Use another account</button></div></div>`;return}
@@ -662,7 +665,7 @@ function vRequests(){
   <div class="row" style="margin-top:12px"><button class="pri">${ic('send')}Send request</button></div>${reqMsg}
   <p class="mut" style="margin-bottom:0">Requests open up to 3 months ahead (until ${esc(fmt(REQMAX()))}). Annual leave is first come, first served: each day has ${+S.cfg.quota||3} places, and a waiting request holds its place. When a day is full it closes. Sick leave is recorded by the admin.</p></form>`
   :`<div class="panel"><h3 style="margin-top:0">${ic('lock')}Not linked yet</h3><p>Your sign-in isn't linked to your name in the MO list yet. Ask the admin to link it under MOs &amp; settings, then you can send requests here.</p></div>`;
-  return hero('requests','Leave requests',ed?'MOs send requests here. Approving one adds it to the leave calendar after checking the annual leave cap again.':'Ask for annual leave, a course or a meeting. You will see here when it is approved.')+`
+  return (PORTAL&&ed?`<div class="banner">${ic('grid')}<span>This is the MO leave portal. <a href="./">Open the full dashboard</a></span></div>`:'')+hero('requests',PORTAL&&!ed?'Request leave':'Leave requests',PORTAL&&!ed?`Requests open up to 3 months ahead. Each day has ${+S.cfg.quota||3} annual leave places, first come, first served.`:ed?'MOs send requests here. Approving one adds it to the leave calendar after checking the annual leave cap again.':'Ask for annual leave, a course or a meeting. You will see here when it is approved.')+`
   <div class="split" style="margin-top:16px"><div>${form}</div><div>${canAsk?vAvail():''}</div></div>
   <h3>${ic('flag')}Public holidays ahead</h3><p class="mut">Tap a suggested day to put it in the form.</p>${holPlanner()}
   ${ed?`<h3>${ic('inbox')}Waiting for a decision (${pend.length})</h3>${reqTable(pend,true)}`:''}
@@ -880,7 +883,7 @@ document.addEventListener('keydown',e=>{if(!ddEl||e.target!==ddEl||dd.style.disp
   else if(e.key==='Escape')ddHide()});
 addEventListener('resize',()=>{if(ddEl)ddShow(ddEl)});
 
-function route(){const h=location.hash.slice(1);tab=['today','status','find','duties','leave','requests','lunch','mch','roster'].includes(h)?h:'today';leaveMsg='';reqMsg='';render();scrollTo(0,0);
+function route(){const h=PORTAL?'requests':location.hash.slice(1);tab=['today','status','find','duties','leave','requests','lunch','mch','roster'].includes(h)?h:'today';leaveMsg='';reqMsg='';render();scrollTo(0,0);
   const n=document.getElementById('tabs'),a=n&&n.querySelector('a.on');if(a)n.scrollLeft=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
 addEventListener('hashchange',route);
 
@@ -899,6 +902,7 @@ async function boot(u){
   if(offline&&cached){let c={};try{c=JSON.parse(cached)}catch(e){c={a:cached==='admin',r:cached}}if(c&&(c.a||c.r)){isAdmin=!!c.a;myRole=isAdmin?'edit':rr(c.r);myMo=c.mo||null}}
   if(!offline){try{localStorage.setItem(RK,myRole?JSON.stringify({a:isAdmin,r:myRole,mo:myMo}):'')}catch(e){}}
   if(!myRole){if(!offline){try{const j=await db.doc('joins/'+em).get({source:'server'});if(j.exists)myJoin=j.data()}catch(e){}}mode='denied';render();return}
+  if(!PORTAL&&myRole==='mo'&&!isAdmin){location.replace('./?portal');return}
   mode='db';render();
   ['mos','leaves','tasks','lunch','requests'].forEach(c=>unsubs.push(db.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});S[c]=o;loaded[c]=true;
     if(c==='tasks')for(const k in taskDraft)if(!dirty[k])delete taskDraft[k];derive();render()},err=>toast('Could not load '+c+': '+err.message))));
