@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KK Alor Gajah MO Hub</title>
+<meta name="theme-color" content="#17489a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MO Hub">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, exact: a clinic's duty board, not a dashboard toy.
+   IDEA: the laminated duty board on the clinic office wall, with today's names written large.
+   PICTURE: today's board at the top: lunch call name large, quota meter, who is off.
+   COLOUR and TYPE: white, ink, one deep ministry blue, red only for a full quota; Public Sans.
+   LAYOUT: slim header, tab row, one working panel per tab; stacks to one column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d131c);--ink:light-dark(#151b26,#e7ecf3);--mut:light-dark(#5b6576,#98a3b5);--line:light-dark(#dde3ec,#273244);--soft:light-dark(#f2f5fa,#151e2b);--blue:light-dark(#17489a,#7ea6ec);--blueb:light-dark(#17489a,#1d3b70);--hot:light-dark(#c2361b,#ff8a6e);--al:light-dark(#17489a,#7ea6ec);--mc:light-dark(#b02a37,#f08a94);--el:light-dark(#9a6400,#e8b552);--cr:light-dark(#0b6e77,#5cc7cf);--mt:light-dark(#5a4a8c,#b3a6e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blueb);color:#fff;padding:14px max(5vw,16px) 0}
+.hbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}#who{font-size:14px;display:flex;gap:8px;align-items:center}#who button{min-height:36px;background:transparent;color:#fff;border-color:rgb(255 255 255/.5);font-size:14px}
+.card{max-width:520px;margin:6vh auto;border:2px solid var(--ink);border-radius:14px;padding:28px}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+header p{margin:2px 0 10px;font-size:14px;opacity:.85}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;font-size:15px;border-radius:8px 8px 0 0;opacity:.8}
+.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+main{padding:clamp(18px,3vw,36px) max(5vw,16px) 60px;max-width:1240px;margin:0 auto}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:26px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d131c)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.armed{background:var(--hot);color:#fff;border-color:var(--hot)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:16px 0 8px}
+.board>div{padding:clamp(16px,2.5vw,28px)}
+.board .lc{background:var(--blueb);color:#fff}
+.board .lc small{display:block;font-size:14px;opacity:.85;font-weight:600}
+.board .big{font-size:clamp(28px,4.4vw,48px);line-height:1.05;font-weight:700;margin:6px 0 14px;text-wrap:balance}
+.board .next{font-size:14px;opacity:.9;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.board .next span:nth-child(odd){white-space:nowrap;opacity:.8}
+.meter{display:flex;gap:6px;margin:8px 0 4px}.meter i{flex:1;height:12px;border-radius:4px;background:var(--line)}.meter i.f{background:var(--al)}.meter.full i.f{background:var(--hot)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.chip.al{color:var(--al)}.chip.mc{color:var(--mc)}.chip.el{color:var(--el)}.chip.cr{color:var(--cr)}.chip.mt{color:var(--mt)}.chip.ot{color:var(--mut)}
+.chip button{min-height:24px;padding:0 4px;border:0;background:none;font-size:15px;color:var(--mut)}
+.off h4{margin:12px 0 2px;font-size:14px;color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.trow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.trow .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.trow .chips select{width:auto;max-width:100%}
+.trow .note{grid-column:1/-1}
+pre.wa{white-space:pre-wrap;background:light-dark(#e7f6e9,#13251a);border-radius:12px;padding:16px;font:15px/1.5 system-ui,sans-serif;margin:0 0 10px;max-height:70vh;overflow:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:92px;padding:4px 5px;font-size:12px;cursor:pointer}
+.cal .h{min-height:0;font-weight:700;color:var(--mut);text-align:center;cursor:default}
+.cal .we,.cal .cl{background:var(--soft)}.cal .x{opacity:.35}
+.cal .td{box-shadow:inset 0 0 0 2px var(--blue)}
+.cal b{font-size:13px}.cal .q{float:right;font-weight:700;color:var(--al)}.cal .q.full{color:var(--hot)}
+.cal .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cal .n.al{color:var(--al)}.cal .n.mc{color:var(--mc)}.cal .n.el{color:var(--el)}.cal .n.cr{color:var(--cr)}.cal .n.mt{color:var(--mt)}.cal .n.ot{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:var(--blue);border-radius:4px}
+.err{color:var(--hot);font-weight:600;font-size:14px;margin-top:8px}
+.ok{color:var(--cr);font-weight:600;font-size:14px;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#dd{position:absolute;z-index:50;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.18);max-height:300px;overflow:auto;display:none;padding:4px}
+#dd button{display:block;width:100%;text-align:left;border:0;border-radius:7px;min-height:44px;font-weight:500;padding:6px 10px}
+#dd button small{display:block;color:var(--mut);font-size:13px}
+#dd button.hi,#dd button:hover{background:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+pre,.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:760px){.board,.split{grid-template-columns:minmax(0,1fr)}.cal div{min-height:64px;font-size:11px}.cal .n{font-size:10px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="hbar"><h1>KK Alor Gajah · Medical Officer Hub</h1><div id="who"></div></div>
+<p>Leave, courses, daily duties, lunch call and MCH rotation in one place</p>
+<nav class="tabs" id="tabs">
+<a href="#today">Today</a><a href="#find">Find MO</a><a href="#duties">Daily duties</a><a href="#leave">Leave &amp; courses</a><a href="#lunch">Lunch call</a><a href="#mch">MCH</a><a href="#roster">MOs &amp; settings</a>
+</nav>
+</header>
+<main id="view"><p class="mut">Loading saved data…</p></main>
+<div id="toast" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><div id="dd" role="listbox"></div>
+<script>
+{
+/* ====== SETTINGS: paste your Firebase web config and the admin Gmail here ====== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCJ9sNKhUJnbdVRNvLEexmSkoGE2Hw1sy0",
+  authDomain:"kk-alor-gajah-mo.firebaseapp.com",
+  projectId:"kk-alor-gajah-mo",
+  storageBucket:"kk-alor-gajah-mo.firebasestorage.app",
+  messagingSenderId:"905783653122",
+  appId:"1:905783653122:web:250bf77ddf33d31847881b"
+};
+/* The admin is set in the Firestore security rules, not here. */
+/* ================================================================================= */
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const isWE=s=>{const w=pd(s).getDay();return w===0||w===6};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>pd(s).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
+const longD=s=>fmt(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TODAY=ds(new Date());
+const TYPES={AL:{l:'Annual leave',c:'al'},MC:{l:'Sick leave (MC)',c:'mc'},EL:{l:'Emergency leave',c:'el'},CR:{l:'Course',c:'cr'},MT:{l:'Meeting',c:'mt'},OT:{l:'Other (out of clinic)',c:'ot'}};
+const DEF={header:'KK Alor Gajah · MO duty list',areas:['Bilik 1','Bilik 2','Bilik 3','Bilik 4','Bilik 5','Bilik 6','Bilik 7','TB clinic (AM) | Wed','PPD (PM) | Thu','Fundus (AM) | Fri'],weekends:false,closed:'',quota:3,mchPer:2,mchLunch:true,mch:{}};
+const LK='kkag-mo-hub-v1';
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const tmplFor=d=>{const w=WD[pd(d).getDay()];return (S.cfg.areas||[]).map(l=>{const[n,dd]=String(l).split('|');const days=dd?dd.split(/[,\s]+/).filter(Boolean).map(x=>x.slice(0,1).toUpperCase()+x.slice(1,3).toLowerCase()):null;return{n:n.trim(),days}}).filter(x=>x.n&&(!x.days||x.days.includes(w))).map(x=>({area:x.n,mos:[],note:''}))};
+let S={mos:{},leaves:{},tasks:{},lunch:{},cfg:{...DEF}};
+let db=null,mode='connecting',slow=false,loaded={},me=null,myRole=null,isAdmin=false,unsubs=[],members={},instEvt=null;
+let tab='today',calM=TODAY.slice(0,7),lunchM=TODAY.slice(0,7),taskDate=TODAY,sumY=+TODAY.slice(0,4),mchY=+TODAY.slice(0,4),editMch=null;
+let taskDraft={},dirty={},saveT={},pending=false,leaveMsg='',leaveForm={type:'AL',from:TODAY,to:TODAY};
+const view=document.getElementById('view');
+
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+const ready=()=>mode==='db'&&['mos','leaves','tasks','lunch','cfg'].every(k=>loaded[k]);
+const canWrite=()=>isAdmin||myRole==='edit';
+async function put(coll,id,obj){
+  if(!ready()){toast('Still loading, try again in a moment');return}
+  if(!canWrite()){toast('You have view-only access. Ask the admin for edit access.');return}
+  if(coll==='cfg')S.cfg={...S.cfg,...obj};else S[coll]={...S[coll],[id]:obj};
+  derive();render();
+  if(mode==='db'){try{await db.doc(coll==='cfg'?'cfg/main':coll+'/'+id).set(coll==='cfg'?S.cfg:obj)}catch(e){toast('Not saved: '+(e&&e.message||e))}}
+}
+async function del(coll,id){
+  if(!ready())return;
+  if(!canWrite()){toast('You have view-only access.');return}
+  const o={...S[coll]};delete o[id];S[coll]=o;derive();render();
+  if(mode==='db'){try{await db.doc(coll+'/'+id).delete()}catch(e){toast('Not deleted: '+(e&&e.message||e))}}
+}
+
+/* ---------- derived data ---------- */
+let closed=new Map(),onDay=new Map(),lunchCache={};
+function derive(){
+  closed=new Map();String(S.cfg.closed||'').split('\n').forEach(l=>{const m=l.match(/(\d{4}-\d{2}-\d{2})\s*(.*)/);if(m)closed.set(m[1],m[2].trim()||'Clinic closed')});
+  onDay=new Map();
+  for(const[id,L]of Object.entries(S.leaves)){if(!L||!L.from)continue;const to=L.to&&L.to>=L.from?L.to:L.from;let n=0;
+    for(let s=L.from;s<=to&&n<400;s=addD(s,1),n++){if(!onDay.has(s))onDay.set(s,[]);onDay.get(s).push({...L,id})}}
+  lunchCache={};
+}
+const isWork=s=>!isWE(s)&&!closed.has(s);
+const isLunchDay=s=>(S.cfg.weekends||!isWE(s))&&!closed.has(s);
+const shortName=n=>{const b=String(n||'').replace(/^dr\.?\s*/i,'').split(/\s+(?:bin|binti|bt|b\.)\s+/i)[0].trim().split(/\s+/);return 'Dr. '+b.slice(0,2).join(' ')};
+const allMos=()=>Object.entries(S.mos).map(([id,m])=>({id,...m})).sort((a,b)=>(+a.no||999)-(+b.no||999)||String(a.name).localeCompare(String(b.name)));
+const presentOn=(m,s)=>(!m.start||m.start<=s)&&(!m.end||m.end>=s);
+const activeMos=(s=TODAY)=>allMos().filter(m=>presentOn(m,s));
+const nm=id=>S.mos[id]?(S.mos[id].short||shortName(S.mos[id].name)):'(removed MO)';
+const offList=s=>onDay.get(s)||[];
+const alCount=(s,except)=>new Set(offList(s).filter(x=>x.type==='AL'&&x.mo!==except).map(x=>x.mo)).size;
+const mchOf=y=>(S.cfg.mch&&S.cfg.mch[y])||[];
+
+function lunchYear(y){
+  if(lunchCache[y])return lunchCache[y];
+  const res={},cnt={},last={},noLunch=new Set(S.cfg.mchLunch?[]:mchOf(y));
+  const pool=allMos().filter(m=>!noLunch.has(m.id));let i=0,joined=new Set();
+  for(let s=y+'-01-01';s<=y+'-12-31';s=addD(s,1)){
+    if(!isLunchDay(s))continue;i++;
+    const here=pool.filter(m=>presentOn(m,s));
+    for(const m of here)if(!joined.has(m.id)){joined.add(m.id);const others=here.filter(o=>joined.has(o.id)&&o.id!==m.id).map(o=>cnt[o.id]||0);cnt[m.id]=others.length?Math.min(...others):0;last[m.id]=-1}
+    const ov=S.lunch[s]&&S.lunch[s].mo;
+    if(ov&&S.mos[ov]){res[s]={mo:ov,ov:true};cnt[ov]=(cnt[ov]||0)+1;last[ov]=i;continue}
+    const off=new Set(offList(s).map(x=>x.mo));let best=null;
+    for(const m of here){if(off.has(m.id))continue;if(best===null||cnt[m.id]<cnt[best]||(cnt[m.id]===cnt[best]&&last[m.id]<last[best]))best=m.id}
+    if(best!==null){res[s]={mo:best};cnt[best]++;last[best]=i}else res[s]={mo:null};
+  }
+  return lunchCache[y]={res,cnt,pool};
+}
+const lunchOn=s=>{const r=lunchYear(+s.slice(0,4)).res[s];return r?r.mo:null};
+const nextLunchDays=(from,n)=>{const o=[];let s=from;for(let k=0;o.length<n&&k<60;k++,s=addD(s,1))if(isLunchDay(s))o.push(s);return o};
+
+/* ---------- render ---------- */
+function render(){
+  const a=document.activeElement;
+  if(a&&view.contains(a)&&a.matches('input:not([type=checkbox]):not([type=date]),textarea')){pending=true;return}
+  pending=false;
+  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+tab));
+  let h='';
+  document.getElementById('who').innerHTML=(me?`<span>${esc(me.email||'')}</span><button data-act="signout">Sign out</button>`:'')+(instEvt?'<button data-act="install">Install app</button>':'');
+  if(mode==='setup'){view.innerHTML='<div class="card"><h2>Not connected yet</h2><p>This copy of the app has no database settings. Add your Firebase settings at the top of index.html.</p></div>';return}
+  if(mode==='signin'){view.innerHTML='<div class="card"><h2>Sign in</h2><p>Sign in with the Google account your admin added to the MO Hub.</p><button class="pri" data-act="signin">Sign in with Google</button></div>';return}
+  if(mode==='denied'){view.innerHTML=`<div class="card"><h2>Not on the list yet</h2><p>${esc(me&&me.email||'This account')} doesn't have access. Ask the admin to add this email under MOs &amp; settings, then tap Try again.</p><div class="row"><button class="pri" data-act="retry">Try again</button><button data-act="signout2">Use another account</button></div></div>`;return}
+  if(mode==='connecting')h+=`<div class="banner">Connecting to your saved data…</div>`;
+  if(mode==='db'&&ready()&&myRole==='view'&&!isAdmin)h+=`<div class="banner">You have view-only access.</div>`;
+  if(mode==='db'&&loaded.mos&&!Object.keys(S.mos).length)h+=`<div class="banner">No MOs yet. Add them under <a href="#roster">MOs &amp; settings</a>. You can paste the whole list at once.</div>`;
+  h+=({today:vToday,duties:vDuties,leave:vLeave,lunch:vLunch,mch:vMch,roster:vRoster,find:vFind}[tab]||vToday)();
+  view.innerHTML=h;
+  if(typeof ddEl!=='undefined'&&ddEl&&!document.contains(ddEl))ddHide();
+}
+view.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&view.contains(a)&&a.matches('input,textarea')))render()},0)});
+
+function offBlock(s){
+  const L=offList(s);if(!L.length)return '<p class="mut">Everyone is in clinic today.</p>';
+  return Object.entries(TYPES).map(([k,t])=>{const xs=L.filter(x=>x.type===k);return xs.length?`<h4>${t.l}</h4>`+xs.map(x=>`<span class="chip ${t.c}">${esc(nm(x.mo))}${x.title?' · '+esc(x.title):''}</span>`).join(''):''}).join('');
+}
+function vToday(){
+  const lc=lunchOn(TODAY),q=+S.cfg.quota||3,n=alCount(TODAY),nx=nextLunchDays(addD(TODAY,1),6);
+  const mch=mchOf(+TODAY.slice(0,4));
+  return `<h2>${esc(longD(TODAY))}</h2><p class="mut">${isWork(TODAY)?'Working day':closed.get(TODAY)||'Weekend'}</p>
+  <div class="board"><div class="lc"><small>Lunch call today</small><div class="big">${isLunchDay(TODAY)?esc(lc?nm(lc):'Nobody available'):'No lunch call today'}</div>
+  <div class="next">${nx.map(s=>`<span>${esc(fmt(s))}</span><span>${esc(lunchOn(s)?nm(lunchOn(s)):'–')}</span>`).join('')}</div></div>
+  <div class="off"><small class="mut">Annual leave quota today</small><div class="meter${n>=q?' full':''}">${Array.from({length:q},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>
+  <div class="mut">${n} of ${q} places used${n>=q?' · full':''}</div>${offBlock(TODAY)}
+  <h4>MCH doctors ${TODAY.slice(0,4)}</h4>${mch.length?mch.map(id=>`<span class="chip">${esc(nm(id))}</span>`).join(''):'<span class="mut">Not set yet</span>'}</div></div>
+  <div class="row" style="margin-top:14px"><a href="#duties"><button class="pri" tabindex="-1">Edit today's duty list</button></a><a href="#leave"><button tabindex="-1">Add leave or course</button></a></div>`;
+}
+
+/* daily duties */
+function taskData(d){
+  if(taskDraft[d])return taskDraft[d];
+  const t=S.tasks[d];if(t)return{rows:(t.rows||[]).map(r=>({area:r.area||'',mos:[...(r.mos||[])],note:r.note||''})),extra:t.extra||''};
+  return{rows:tmplFor(d),extra:''};
+}
+function draft(d){if(!taskDraft[d])taskDraft[d]=JSON.parse(JSON.stringify(taskData(d)));dirty[d]=true;clearTimeout(saveT[d]);saveT[d]=setTimeout(()=>{const t=taskDraft[d];dirty[d]=false;put('tasks',d,{date:d,rows:t.rows,extra:t.extra})},800);return taskDraft[d]}
+function waText(d){
+  const t=taskData(d),L=['*'+S.cfg.header+'*','📅 '+longD(d),''];
+  t.rows.forEach(r=>{if(!r.area&&!r.mos.length)return;L.push('*'+(r.area||'Duty')+'*');if(r.mos.length)r.mos.forEach(m=>L.push('• '+nm(m)));else L.push('• –');if(r.note)L.push('_'+r.note+'_');L.push('')});
+  if(isLunchDay(d))L.push('*Lunch call:* '+(lunchOn(d)?nm(lunchOn(d)):'–'));
+  const off=offList(d);
+  if(off.length){L.push('','*Not in clinic today*');Object.entries(TYPES).forEach(([k,ty])=>{const xs=off.filter(x=>x.type===k);if(xs.length){L.push('_'+ty.l+'_');xs.forEach(x=>L.push('• '+nm(x.mo)+(x.title?' ('+x.title+')':'')))}})}
+  if(t.extra)L.push('',t.extra);
+  return L.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function vDuties(){
+  const d=taskDate,t=taskData(d),off=new Map(offList(d).map(x=>[x.mo,x.type])),mos=activeMos(d);
+  const used=new Set(t.rows.flatMap(r=>r.mos));const free=mos.filter(m=>!used.has(m.id)&&!off.has(m.id));
+  return `<h2>Daily duty list</h2><p class="mut">Edit the duties, then copy the text into WhatsApp. Lunch call and leave are added for you. Changes save as you type.</p>
+  <div class="row" style="margin:14px 0"><button data-act="dprev" aria-label="Previous day">‹</button><label style="flex:0 1 200px">Date<input type="date" id="tdate" value="${d}"></label><button data-act="dnext" aria-label="Next day">›</button><button data-act="dtoday">Today</button></div>
+  <div class="split"><div>
+  <h3 style="margin-top:0">${esc(longD(d))}${S.tasks[d]?'':' <span class="mut">· not saved yet</span>'}</h3>
+  ${t.rows.map((r,i)=>`<div class="trow" data-i="${i}"><input data-act="area" value="${esc(r.area)}" aria-label="Duty name"><button class="sm" data-act="rmrow">Remove</button>
+  <div class="chips">${r.mos.map(m=>`<span class="chip">${esc(nm(m))}<button data-act="rmmo" data-mo="${esc(m)}" aria-label="Remove">×</button></span>`).join('')}<input data-combo="duty" autocomplete="off" placeholder="+ Type MO name" aria-label="Add MO" style="width:auto;flex:1 1 200px"></div>
+  <input class="note" data-act="note" value="${esc(r.note)}" placeholder="Note (optional)" aria-label="Note"></div>`).join('')}
+  <div class="row"><button data-act="addrow">Add duty</button><button data-act="copyprev">Copy from last saved day</button><button data-act="reset">Reset to template</button></div>
+  <label style="margin-top:14px">Extra message at the end<textarea data-act="extra" style="min-height:80px">${esc(t.extra)}</textarea></label>
+  <p class="mut">Not assigned yet: ${free.length?free.map(m=>esc(nm(m.id))).join(', '):'everyone has a duty'}</p>
+  </div><div><h3 style="margin-top:0">WhatsApp preview</h3><pre class="wa" id="wa">${esc(waText(d))}</pre><button class="pri" data-act="copywa">Copy for WhatsApp</button></div></div>`;
+}
+
+/* leave */
+function vLeave(){
+  const f=leaveForm,mos=activeMos(f.from||TODAY);
+  const [cy,cm]=calM.split('-').map(Number),first=calM+'-01',start=addD(first,-((pd(first).getDay()+6)%7));
+  let cal='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0,s=start;i<42;i++,s=addD(s,1)){if(i>=35&&s.slice(0,7)!==calM)break;
+    const L=offList(s),n=alCount(s),q=+S.cfg.quota||3;
+    cal+=`<div data-act="pickday" data-d="${s}" class="${s.slice(0,7)!==calM?'x ':''}${isWE(s)?'we ':''}${closed.has(s)?'cl ':''}${s===TODAY?'td':''}" title="${esc(closed.get(s)||'')}"><b>${+s.slice(8)}</b>${n?`<span class="q${n>=q?' full':''}">${n}/${q}</span>`:''}${closed.has(s)?'<span class="n">'+esc(closed.get(s))+'</span>':''}${L.map(x=>`<span class="n ${TYPES[x.type]?.c||''}">${esc(nm(x.mo).replace(/^Dr\. /,''))}</span>`).join('')}</div>`}
+  cal+='</div>';
+  const inMonth=Object.entries(S.leaves).map(([id,L])=>({id,...L})).filter(L=>L.from&&L.from.slice(0,7)<=calM&&(L.to||L.from).slice(0,7)>=calM).sort((a,b)=>a.from.localeCompare(b.from));
+  const wd=L=>{let n=0;for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(isWork(s))n++;return n};
+  const sum=allMos().filter(m=>presentOn(m,sumY+'-12-31')||presentOn(m,sumY+'-01-01')).map(m=>{const r={AL:0,MC:0,EL:0,CR:0,MT:0,OT:0,crN:0};
+    Object.values(S.leaves).forEach(L=>{if(L.mo!==m.id||!L.from)return;for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(s.startsWith(sumY+'-')&&isWork(s))r[L.type]=(r[L.type]||0)+1;if(L.type==='CR'&&L.from.startsWith(sumY+'-'))r.crN++});return{m,r}});
+  return `<h2>Leave, courses &amp; meetings</h2><p class="mut">Annual leave is capped at ${+S.cfg.quota||3} MOs a day. Sick leave, emergency leave, courses, meetings and other duties don't count toward the cap.</p>
+  <div class="split" style="margin-top:16px"><div>
+  <div class="row" style="margin-bottom:10px"><button data-act="mprev" aria-label="Previous month">‹</button><h3 style="margin:0;flex:1">${esc(pd(first).toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}</h3><button data-act="mnext" aria-label="Next month">›</button></div>
+  ${cal}<div class="legend">${Object.values(TYPES).map(t=>`<span class="chip ${t.c}">${t.l}</span>`).join('')}<span class="mut">Tap a day to fill the form.</span></div></div>
+  <form id="lform"><h3 style="margin-top:0">Add leave, course or meeting</h3><div class="grid">
+  <label>MO<input name="moq" data-combo="leave" autocomplete="off" required placeholder="Type MO name" value="${esc(f.mo&&S.mos[f.mo]?S.mos[f.mo].name:'')}"><input type="hidden" name="mo" value="${esc(f.mo||'')}"></label>
+  <label>Type<select name="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${f.type===k?' selected':''}>${t.l}</option>`).join('')}</select></label>
+  <label>From<input type="date" name="from" value="${esc(f.from)}" required></label><label>To<input type="date" name="to" value="${esc(f.to)}"></label></div>
+  <label style="margin-top:12px">Course, meeting or note<input name="title" value="${esc(f.title||'')}" placeholder="e.g. BLS course, Hospital Melaka"></label>
+  <div class="row" style="margin-top:12px"><button class="pri">Add</button></div>${leaveMsg}</form></div>
+  <h3>Entries in ${esc(pd(first).toLocaleDateString('en-GB',{month:'long'}))}</h3>
+  ${inMonth.length?`<table class="stack"><thead><tr><th>MO</th><th>Type</th><th>Dates</th><th class="num">Working days</th><th>Note</th><th></th></tr></thead><tbody>${inMonth.map(L=>`<tr><td>${esc(nm(L.mo))}</td><td><span class="chip ${TYPES[L.type]?.c||''}">${esc(TYPES[L.type]?.l||L.type)}</span></td><td>${esc(fmt(L.from))}${L.to&&L.to!==L.from?' – '+esc(fmt(L.to)):''}</td><td class="num">${wd(L)}</td><td>${esc(L.title||'')}</td><td><button class="sm" data-act="del" data-c="leaves" data-id="${esc(L.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No entries this month.</p>'}
+  <div class="row" style="margin-top:26px"><h3 style="margin:0;flex:1">Totals for ${sumY} (working days)</h3><button class="sm" data-act="yprev" aria-label="Previous year">‹</button><button class="sm" data-act="ynext" aria-label="Next year">›</button></div>
+  <table class="stack"><thead><tr><th>MO</th><th class="num">Annual leave</th><th class="num">Sick leave</th><th class="num">Emergency</th><th class="num">Courses</th><th class="num">Meetings</th><th class="num">Lunch calls</th></tr></thead><tbody>
+  ${sum.map(({m,r})=>`<tr><td>${esc(nm(m.id))}</td><td class="num">${r.AL}</td><td class="num">${r.MC}</td><td class="num">${r.EL}</td><td class="num">${r.crN} (${r.CR} d)</td><td class="num">${r.MT||0}</td><td class="num">${lunchYear(sumY).cnt[m.id]||0}</td></tr>`).join('')}</tbody></table>`;
+}
+function addLeave(fd){
+  const q=(fd.get('moq')||'').trim(),hid=fd.get('mo');const f={mo:(hid&&S.mos[hid]&&S.mos[hid].name===q)?hid:findMo(q),type:fd.get('type'),from:fd.get('from'),to:fd.get('to')||fd.get('from'),title:(fd.get('title')||'').trim()};
+  leaveForm={...f};
+  const bad=m=>{leaveMsg=`<p class="err">${esc(m)}</p>`;render()};
+  if(!f.mo||!f.from)return bad('Type an MO name from the list and a start date.');
+  if(f.to<f.from)return bad('The end date is before the start date.');
+  const days=[];for(let s=f.from;s<=f.to&&days.length<400;s=addD(s,1))days.push(s);
+  const clash=days.filter(s=>offList(s).some(x=>x.mo===f.mo));
+  if(clash.length)return bad(`${nm(f.mo)} already has leave or a course on ${clash.slice(0,5).map(s=>fmt(s)).join(', ')}.`);
+  if(f.type==='AL'){const q=+S.cfg.quota||3,full=days.filter(s=>isWork(s)&&alCount(s,f.mo)>=q);
+    if(full.length)return bad(`Annual leave quota is full (${q} MOs) on ${full.slice(0,6).map(s=>fmt(s)).join(', ')}${full.length>6?' and more':''}. Choose other dates.`)}
+  leaveMsg=`<p class="ok">Added ${esc(TYPES[f.type].l.toLowerCase())} for ${esc(nm(f.mo))}.</p>`;
+  leaveForm={type:f.type,from:f.from,to:f.from};
+  put('leaves',gid(),{...f,added:TODAY});
+}
+
+/* lunch */
+function vLunch(){
+  const y=+lunchM.slice(0,4),Y=lunchYear(y),first=lunchM+'-01',days=[];
+  for(let s=first;s.slice(0,7)===lunchM;s=addD(s,1))if(isLunchDay(s))days.push(s);
+  const counts=Y.pool.filter(m=>Y.cnt[m.id]!==undefined).map(m=>({m,c:Y.cnt[m.id]||0}));const mx=Math.max(1,...counts.map(x=>x.c)),mn=counts.length?Math.min(...counts.map(x=>x.c)):0;
+  return `<h2>Lunch call rotation</h2><p class="mut">One MO a day. Each day goes to the available MO with the fewest lunch calls so far this year, so totals stay within one of each other. MOs on leave, course or meeting are skipped and catch up later. Type a name in the swap box to change a day.</p>
+  <div class="split" style="margin-top:16px"><div>
+  <div class="row" style="margin-bottom:10px"><button data-act="lprev" aria-label="Previous month">‹</button><h3 style="margin:0;flex:1">${esc(pd(first).toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}</h3><button data-act="lnext" aria-label="Next month">›</button></div>
+  <table><tbody>${days.map(s=>{const r=Y.res[s]||{};return `<tr${s===TODAY?' style="background:var(--soft)"':''}><td style="white-space:nowrap">${esc(fmt(s))}</td><td><b>${esc(r.mo?nm(r.mo):'Nobody available')}</b>${r.ov?' <span class="mut">(swapped)</span>':''}</td><td><input data-combo="lunch" data-d="${s}" autocomplete="off" placeholder="Swap: type name" aria-label="Swap lunch call ${esc(fmt(s))}" style="min-width:150px">${r.ov?`<button class="sm" data-act="lauto" data-d="${s}" style="margin-top:4px">Back to auto</button>`:''}</td></tr>`}).join('')||'<tr><td class="mut">No lunch call days this month.</td></tr>'}</tbody></table></div>
+  <div><h3 style="margin-top:0">Totals for ${y}</h3><p class="mut">Range: ${mn} to ${mx} calls per MO.</p>
+  <table>${counts.map(({m,c})=>`<tr><td>${esc(nm(m.id))}</td><td style="width:40%"><div class="bar" style="width:${c/mx*100}%"></div></td><td class="num">${c}</td></tr>`).join('')}</table></div></div>`;
+}
+
+/* mch */
+function suggestMch(y){
+  const lastYr={};Object.entries(S.cfg.mch||{}).forEach(([yy,ids])=>{if(+yy<y)(ids||[]).forEach(id=>{lastYr[id]=Math.max(lastYr[id]||0,+yy)})});
+  return activeMos(y+'-01-01').sort((a,b)=>(lastYr[a.id]||0)-(lastYr[b.id]||0)).slice(0,+S.cfg.mchPer||2).map(m=>m.id);
+}
+function vMch(){
+  const ys=[mchY-1,mchY,mchY+1];
+  const hist=allMos().map(m=>({m,yrs:Object.entries(S.cfg.mch||{}).filter(([y,ids])=>(ids||[]).includes(m.id)).map(([y])=>y).sort()}));
+  return `<h2>MCH rotation</h2><p class="mut">MCH doctors change once a year. "Suggest" picks the MOs who have gone longest without MCH. ${S.cfg.mchLunch?'MCH doctors still do lunch call.':'MCH doctors are left out of lunch call.'}</p>
+  <div class="row" style="margin:14px 0"><button data-act="cprev" aria-label="Earlier">‹</button><button data-act="cnext" aria-label="Later">›</button></div>
+  <div class="grid">${ys.map(y=>`<div class="trow" style="display:block"><h3 style="margin:0 0 8px">${y}${y===+TODAY.slice(0,4)?' · this year':''}</h3>
+  ${editMch===y?`<div>${activeMos(y+'-01-01').map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink);min-height:36px"><input type="checkbox" style="width:20px;min-height:20px" data-act="mchk" data-y="${y}" value="${esc(m.id)}"${mchOf(y).includes(m.id)?' checked':''}>${esc(nm(m.id))}</label>`).join('')}</div><div class="row" style="margin-top:8px"><button class="sm pri" data-act="mdone">Done</button></div>`
+  :`<div>${mchOf(y).length?mchOf(y).map(id=>`<span class="chip">${esc(nm(id))}</span>`).join(''):'<span class="mut">Not set</span>'}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="medit" data-y="${y}">Edit</button><button class="sm" data-act="msug" data-y="${y}">Suggest</button></div>`}</div>`).join('')}</div>
+  <h3>MCH history by MO</h3><table class="stack"><thead><tr><th>MO</th><th>Years in MCH</th></tr></thead><tbody>${hist.map(({m,yrs})=>`<tr><td>${esc(nm(m.id))}</td><td>${yrs.length?esc(yrs.join(', ')):'<span class="mut">Never</span>'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* find MO */
+let mq='',selMo=null;
+function findMo(q){q=String(q).trim().toLowerCase();if(!q)return null;const all=allMos();
+  const ex=all.find(m=>[m.name,m.short,nm(m.id)].some(x=>x&&String(x).toLowerCase()===q));if(ex)return ex.id;
+  const part=all.filter(m=>(String(m.name)+' '+nm(m.id)).toLowerCase().includes(q));return part.length===1?part[0].id:null}
+const matchMos=q=>{q=q.trim().toLowerCase();return allMos().filter(m=>!q||(String(m.name)+' '+nm(m.id)+' '+(m.no??'')).toLowerCase().includes(q))};
+const mRes=()=>{const xs=matchMos(mq);return xs.length?xs.map(m=>`<button class="sm" data-act="pickmo" data-id="${esc(m.id)}" style="margin:0 6px 6px 0${selMo===m.id?';border-color:var(--blue);color:var(--blue)':''}">${esc(m.no??'')}. ${esc(m.name)}</button>`).join(''):'<p class="mut">No MO matches that name.</p>'};
+function vFind(){
+  return `<h2>Find an MO</h2><p class="mut">Type any part of a name to see their leave, courses, lunch calls, MCH years and today's duty.</p>
+  <input type="search" id="mq" data-combo="find" autocomplete="off" value="${esc(mq)}" placeholder="e.g. Najmi, Siti, Radzi" aria-label="Search MO name" style="max-width:520px;margin:12px 0">
+  <div id="mres">${mRes()}</div><div id="mprof">${selMo&&S.mos[selMo]?mProfile(selMo):''}</div>`;
+}
+function mProfile(id){
+  const m=S.mos[id],y=+TODAY.slice(0,4),Ly=lunchYear(y);
+  const now=offList(TODAY).filter(x=>x.mo===id);
+  const duty=taskData(TODAY).rows.filter(r=>r.mos.includes(id)).map(r=>r.area);
+  const ent=Object.values(S.leaves).filter(L=>L.mo===id&&L.from&&((L.to||L.from)>=y+'-01-01')).sort((a,b)=>a.from.localeCompare(b.from));
+  const tot={};ent.forEach(L=>{for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(s.startsWith(y+'-')&&isWork(s))tot[L.type]=(tot[L.type]||0)+1});
+  const nextLc=[];for(let s=TODAY,k=0;nextLc.length<5&&k<370;k++,s=addD(s,1))if(lunchOn(s)===id)nextLc.push(s);
+  const mchYrs=Object.entries(S.cfg.mch||{}).filter(([yy,ids])=>(ids||[]).includes(id)).map(([yy])=>yy).sort();
+  return `<div class="board" style="grid-template-columns:minmax(0,1fr)"><div class="lc"><small>No. ${esc(m.no??'–')}</small><div class="big" style="font-size:clamp(24px,3.4vw,36px)">${esc(m.name)}</div>
+  <div class="next"><span>Today</span><span>${now.length?esc(now.map(x=>TYPES[x.type]?.l+(x.title?' ('+x.title+')':'')).join(', ')):duty.length?esc(duty.join(', ')):'In clinic, no duty set yet'}</span>
+  <span>Lunch call ${y}</span><span>${Object.entries(Ly.res).filter(([s,r])=>s<TODAY&&r.mo===id).length} done so far, ${Ly.cnt[id]||0} for the whole year${nextLc.length?' · next '+esc(nextLc.map(s=>fmt(s)).join(', ')):''}</span>
+  <span>MCH</span><span>${mchYrs.length?esc(mchYrs.join(', ')):'Never'}</span></div></div>
+  <div><h3 style="margin-top:0">${y} totals (working days)</h3><div class="row">${Object.entries(TYPES).map(([k,t])=>`<span class="chip ${t.c}">${t.l}: ${tot[k]||0}</span>`).join('')}</div>
+  <h3>Leave, courses &amp; meetings from ${y}</h3>${ent.length?`<table class="stack"><thead><tr><th>Type</th><th>Dates</th><th>Note</th><th></th></tr></thead><tbody>${Object.entries(S.leaves).filter(([lid,L])=>ent.includes(L)).sort((a,b)=>a[1].from.localeCompare(b[1].from)).map(([lid,L])=>`<tr><td><span class="chip ${TYPES[L.type]?.c||''}">${esc(TYPES[L.type]?.l||L.type)}</span></td><td>${esc(fmt(L.from))}${L.to&&L.to!==L.from?' – '+esc(fmt(L.to)):''}</td><td>${esc(L.title||'')}</td><td><button class="sm" data-act="del" data-c="leaves" data-id="${esc(lid)}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No entries.</p>'}</div></div>`;
+}
+
+/* who can sign in (admin only) */
+function vMembers(){const list=Object.entries(members).sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<h3>Who can sign in</h3><p class="mut">Only these Google accounts can open the app. "Can edit" can change records; "View only" can just look. You are the admin.</p>
+  <div class="row" style="margin-bottom:10px"><label style="flex:1 1 260px">Email<input name="memail" type="email" autocomplete="off" placeholder="colleague@gmail.com"></label><label style="flex:0 1 160px">Access<select name="mrole"><option value="edit">Can edit</option><option value="view">View only</option></select></label><button class="pri" data-act="addmem">Add</button></div>
+  ${list.length?`<table class="stack"><thead><tr><th>Email</th><th>Access</th><th></th></tr></thead><tbody>${list.map(([em,m])=>`<tr><td>${esc(em)}</td><td><select data-act="mrole2" data-id="${esc(em)}" aria-label="Access"><option value="edit"${m.role!=='view'?' selected':''}>Can edit</option><option value="view"${m.role==='view'?' selected':''}>View only</option></select></td><td><button class="sm" data-act="rmmem" data-id="${esc(em)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nobody added yet.</p>'}`}
+
+/* roster + settings */
+function vRoster(){
+  const c=S.cfg;
+  return `<h2>MOs &amp; settings</h2><p class="mut">The number sets the order. "Short name" is what shows in lists and WhatsApp. Set an end date when an MO transfers out, so their history stays.</p>
+  <div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>No.</th><th>Full name</th><th>Short name</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>
+  ${allMos().map(m=>`<tr><td style="width:70px"><input type="number" data-act="mo" data-f="no" data-id="${esc(m.id)}" value="${esc(m.no??'')}" aria-label="Number"></td><td><input data-act="mo" data-f="name" data-id="${esc(m.id)}" value="${esc(m.name)}" aria-label="Full name"></td><td><input data-act="mo" data-f="short" data-id="${esc(m.id)}" value="${esc(m.short||'')}" placeholder="${esc(shortName(m.name))}" aria-label="Short name"></td><td><input type="date" data-act="mo" data-f="start" data-id="${esc(m.id)}" value="${esc(m.start||'')}" aria-label="Start"></td><td><input type="date" data-act="mo" data-f="end" data-id="${esc(m.id)}" value="${esc(m.end||'')}" aria-label="End"></td><td><button class="sm" data-act="del" data-c="mos" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <form id="moform" class="row" style="margin-top:12px"><label style="flex:0 0 90px">No.<input type="number" name="no"></label><label style="flex:1 1 260px">Full name<input name="name" required placeholder="Dr. …"></label><button class="pri">Add MO</button></form>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Add several MOs at once</summary>
+  <form id="bulkform"><label style="margin-top:8px">One MO per line. Start a line with the MO's number if you like, for example "3 Dr. Ali bin Abu".<textarea name="list" placeholder="3 Dr. …&#10;4 Dr. …"></textarea></label><div class="row" style="margin-top:8px"><button class="pri">Add all</button></div></form></details>
+  <h3>Settings</h3><form id="cform"><div class="grid">
+  <label>WhatsApp heading<input name="header" value="${esc(c.header)}"></label>
+  <label>Annual leave cap per day<input type="number" min="1" name="quota" value="${esc(c.quota)}"></label>
+  <label>MCH doctors per year<input type="number" min="1" name="mchPer" value="${esc(c.mchPer)}"></label></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:20px;min-height:20px" name="weekends"${c.weekends?' checked':''}>Lunch call on weekends too</label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:20px;min-height:20px" name="mchLunch"${c.mchLunch?' checked':''}>MCH doctors also do lunch call</label>
+  <div class="grid" style="margin-top:12px"><label>Duty template (one per line; add "| Wed" for duties on certain days only)<textarea name="areas">${esc((c.areas||[]).join('\n'))}</textarea></label>
+  <label>Public holidays / clinic closed (one per line: 2026-12-25 Christmas)<textarea name="closed">${esc(c.closed||'')}</textarea></label></div>
+  <div class="row" style="margin-top:12px"><button class="pri">Save settings</button></div></form>${isAdmin?vMembers():''}`;
+}
+
+/* ---------- events ---------- */
+function rowIdx(el){const r=el.closest('.trow');return r?+r.dataset.i:-1}
+view.addEventListener('input',e=>{const el=e.target,a=el.dataset.act;if(!a)return;
+  if(el.id==='mq'){mq=el.value;const xs=matchMos(mq);if(xs.length===1){selMo=xs[0].id;document.getElementById('mprof').innerHTML=mProfile(selMo)}document.getElementById('mres').innerHTML=mRes();return}
+  if(a==='area'||a==='note'){draft(taskDate).rows[rowIdx(el)][a]=el.value;const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate)}
+  if(a==='extra'){draft(taskDate).extra=el.value;const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate)}
+});
+view.addEventListener('change',e=>{const el=e.target,a=el.dataset.act;
+  if(el.id==='tdate'&&el.value){taskDate=el.value;render();return}
+  if(a==='mchk'){const y=el.dataset.y,set=new Set(mchOf(y));el.checked?set.add(el.value):set.delete(el.value);put('cfg',null,{mch:{...(S.cfg.mch||{}),[y]:[...set]}})}
+  if(a==='mrole2'){db.doc('members/'+el.dataset.id).set({...members[el.dataset.id],role:el.value}).catch(e=>toast(e.message));return}
+  if(a==='mo'){const id=el.dataset.id,f=el.dataset.f;if(!S.mos[id])return;let v=el.value.trim();if(f==='no')v=v===''?null:+v;if(f==='name'&&!v)return;put('mos',id,{...S.mos[id],[f]:v})}
+  if(el.form&&el.form.id==='lform'&&(el.name==='from')){const t=el.form.elements.to;if(!t.value||t.value<el.value)t.value=el.value}
+});
+view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new FormData(f);
+  if(f.id==='lform')addLeave(fd);
+  if(f.id==='bulkform'){
+    if(!ready()||!canWrite()){toast('You have view-only access.');return}
+    const lines=String(fd.get('list')||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    let next=Math.max(0,...allMos().map(m=>+m.no||0)),n=0;const have=new Set(allMos().map(m=>String(m.name).toLowerCase()));const bt=db.batch();
+    lines.forEach(l=>{const m=l.match(/^(\d+)[.):\-\s]+(.+)$/);let no,name;if(m){no=+m[1];name=m[2].trim()}else{name=l;no=next+1}
+      if(!name||have.has(name.toLowerCase()))return;have.add(name.toLowerCase());next=Math.max(next,no);bt.set(db.doc('mos/'+gid()+n),{no,name});n++});
+    if(!n){toast('Nothing new to add');return}
+    bt.commit().then(()=>toast('Added '+n+' MOs')).catch(e=>toast('Not saved: '+e.message));
+  }
+  if(f.id==='moform'){const name=(fd.get('name')||'').trim();if(!name)return;const no=fd.get('no');put('mos',gid(),{name,no:no===''?Math.max(0,...allMos().map(m=>+m.no||0))+1:+no})}
+  if(f.id==='cform'){put('cfg',null,{header:fd.get('header')||DEF.header,quota:Math.max(1,+fd.get('quota')||3),mchPer:Math.max(1,+fd.get('mchPer')||2),weekends:!!fd.get('weekends'),mchLunch:!!fd.get('mchLunch'),areas:String(fd.get('areas')||'').split('\n').map(s=>s.trim()).filter(Boolean),closed:String(fd.get('closed')||'')});toast('Settings saved')}
+});
+const shiftM=(m,n)=>{const d=pd(m+'-01');d.setMonth(d.getMonth()+n);return ds(d).slice(0,7)};
+view.addEventListener('click',async e=>{
+  const pick=e.target.closest('[data-act=pickday]');if(pick){leaveForm={...leaveForm,from:pick.dataset.d,to:pick.dataset.d};leaveMsg='';render();document.getElementById('lform')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+  const go={dprev:()=>taskDate=addD(taskDate,-1),dnext:()=>taskDate=addD(taskDate,1),dtoday:()=>taskDate=TODAY,mprev:()=>calM=shiftM(calM,-1),mnext:()=>calM=shiftM(calM,1),lprev:()=>lunchM=shiftM(lunchM,-1),lnext:()=>lunchM=shiftM(lunchM,1),yprev:()=>sumY--,ynext:()=>sumY++,cprev:()=>mchY--,cnext:()=>mchY++,medit:()=>editMch=+b.dataset.y,mdone:()=>editMch=null};
+  if(go[a]){go[a]();render();return}
+  if(a==='lauto'){del('lunch',b.dataset.d);return}
+  if(a==='pickmo'){selMo=b.dataset.id;render();return}
+  if(a==='signin'){const p=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(p).catch(err=>{if(err&&/popup/.test(err.code||''))firebase.auth().signInWithRedirect(p);else toast('Sign-in failed: '+(err&&err.message||err))});return}
+  if(a==='signout'||a==='signout2'){firebase.auth().signOut();return}
+  if(a==='retry'){boot(me);return}
+  if(a==='install'&&instEvt){instEvt.prompt();instEvt=null;render();return}
+  if(a==='addmem'){const f=b.closest('.row'),em=f.querySelector('[name=memail]').value.trim().toLowerCase(),role=f.querySelector('[name=mrole]').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Type a full email address');return}db.doc('members/'+em).set({role,added:TODAY}).then(()=>toast('Added '+em)).catch(e=>toast('Not saved: '+e.message));return}
+  if(a==='rmmem'){if(b.classList.contains('armed')){db.doc('members/'+b.dataset.id).delete().catch(e=>toast(e.message))}else{b.classList.add('armed');b.textContent='Tap again';setTimeout(()=>{b.classList.remove('armed');b.textContent='Remove'},3000)}return}
+  if(a==='rmrow'){draft(taskDate).rows.splice(rowIdx(b),1);render()}
+  if(a==='addrow'){draft(taskDate).rows.push({area:'',mos:[],note:''});render()}
+  if(a==='rmmo'){const r=draft(taskDate).rows[rowIdx(b)];r.mos=r.mos.filter(m=>m!==b.dataset.mo);render()}
+  if(a==='reset'){const t=draft(taskDate);t.rows=tmplFor(taskDate);render()}
+  if(a==='copyprev'){const prev=Object.keys(S.tasks).filter(k=>k<taskDate).sort().pop();if(!prev){toast('No earlier saved day');return}const p=S.tasks[prev],t=draft(taskDate);t.rows=(p.rows||[]).map(r=>({area:r.area,mos:[...(r.mos||[])],note:r.note||''}));t.extra=p.extra||'';render();toast('Copied from '+fmt(prev))}
+  if(a==='copywa'){const txt=waText(taskDate);try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp.')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('wa'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Text selected. Press copy on your device.')}}
+  if(a==='msug'){put('cfg',null,{mch:{...(S.cfg.mch||{}),[b.dataset.y]:suggestMch(+b.dataset.y)}})}
+  if(a==='del'){if(b.classList.contains('armed')){del(b.dataset.c,b.dataset.id)}else{b.classList.add('armed');b.textContent='Tap again';setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete'},3000)}}
+});
+/* type-ahead dropdown for every MO name box */
+const dd=document.getElementById('dd');let ddEl=null,ddHi=0,ddIds=[];
+function ddShow(el){ddEl=el;const k=el.dataset.combo,ref=k==='lunch'?el.dataset.d:k==='duty'?taskDate:TODAY;
+  ddIds=matchMos(el.value).filter(m=>presentOn(m,ref)).slice(0,10).map(m=>m.id);ddHi=0;
+  if(!ddIds.length){dd.innerHTML='<p class="mut" style="margin:8px 10px">No MO matches that name</p>'}
+  else dd.innerHTML=ddIds.map((id,i)=>{const off=offList(ref).find(x=>x.mo===id);return `<button type="button" role="option" data-pick="${esc(id)}" class="${i===ddHi?'hi':''}">${esc(S.mos[id].name)}<small>No. ${esc(S.mos[id].no??'–')}${off?' · on '+esc(TYPES[off.type].l.toLowerCase())+(k==='find'?' today':' that day'):''}</small></button>`}).join('');
+  const r=el.getBoundingClientRect();dd.style.left=(r.left+scrollX)+'px';dd.style.top=(r.bottom+scrollY+4)+'px';dd.style.width=Math.min(Math.max(r.width,260),innerWidth-16)+'px';dd.style.display='block'}
+function ddHide(){dd.style.display='none';ddEl=null}
+function ddPick(id){const el=ddEl;if(!el||!S.mos[id])return;const k=el.dataset.combo;ddHide();
+  if(k==='duty'){const off=offList(taskDate).find(x=>x.mo===id);if(off)toast(nm(id)+' is on '+TYPES[off.type].l.toLowerCase()+' that day');const r=draft(taskDate).rows[rowIdx(el)];if(!r.mos.includes(id))r.mos.push(id);el.value='';el.blur();render()}
+  else if(k==='leave'){el.value=S.mos[id].name;el.form.elements.mo.value=id;leaveForm.mo=id}
+  else if(k==='lunch'){el.value='';el.blur();put('lunch',el.dataset.d,{mo:id})}
+  else if(k==='find'){selMo=id;mq=S.mos[id].name;el.blur();render()}}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('[data-combo]'))ddShow(e.target)});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-combo]'))ddShow(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===ddEl)setTimeout(()=>{if(document.activeElement!==ddEl)ddHide()},150)});
+dd.addEventListener('mousedown',e=>e.preventDefault());
+dd.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)ddPick(b.dataset.pick)});
+document.addEventListener('keydown',e=>{if(!ddEl||e.target!==ddEl||dd.style.display==='none')return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ddHi=(ddHi+(e.key==='ArrowDown'?1:-1)+ddIds.length)%Math.max(1,ddIds.length);dd.querySelectorAll('[data-pick]').forEach((b,i)=>{b.classList.toggle('hi',i===ddHi);if(i===ddHi)b.scrollIntoView({block:'nearest'})})}
+  else if(e.key==='Enter'&&ddIds.length){e.preventDefault();ddPick(ddIds[ddHi])}
+  else if(e.key==='Escape')ddHide()});
+addEventListener('resize',()=>{if(ddEl)ddShow(ddEl)});
+
+function route(){const h=location.hash.slice(1);tab=['today','find','duties','leave','lunch','mch','roster'].includes(h)?h:'today';leaveMsg='';render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- storage: Firebase ---------- */
+function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];loaded={};members={}}
+async function boot(u){
+  stopSubs();me=u;isAdmin=false;myRole=null;
+  if(!u){mode='signin';render();return}
+  mode='connecting';render();
+  const em=(u.email||'').toLowerCase(),RK='mohub-role-'+em;let cached=null,offline=false;try{cached=localStorage.getItem(RK)}catch(e){}
+  /* only the admin may list members, so a successful list means this is the admin */
+  try{await db.collection('members').limit(1).get({source:'server'});isAdmin=true}catch(e){if(e&&e.code==='unavailable')offline=true}
+  if(isAdmin)myRole='edit';
+  else if(!offline){try{const m=await db.doc('members/'+em).get({source:'server'});if(m.exists)myRole=(m.data().role==='view'?'view':'edit')}catch(e){if(e&&e.code==='unavailable')offline=true}}
+  if(offline&&cached){isAdmin=cached==='admin';myRole=cached==='view'?'view':'edit'}
+  if(!offline){try{localStorage.setItem(RK,isAdmin?'admin':(myRole||''))}catch(e){}}
+  if(!myRole){mode='denied';render();return}
+  mode='db';render();
+  ['mos','leaves','tasks','lunch'].forEach(c=>unsubs.push(db.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});S[c]=o;loaded[c]=true;
+    if(c==='tasks')for(const k in taskDraft)if(!dirty[k])delete taskDraft[k];derive();render()},err=>toast('Could not load '+c+': '+err.message))));
+  unsubs.push(db.doc('cfg/main').onSnapshot(sn=>{S.cfg={...DEF,...(sn.exists?sn.data():{})};loaded.cfg=true;derive();render()},err=>toast('Could not load settings')));
+  if(isAdmin)unsubs.push(db.collection('members').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});members=o;if(tab==='roster')render()}));
+}
+derive();route();
+if(!FIREBASE_CONFIG||!window.firebase){mode='setup';render()}
+else{
+  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  firebase.auth().getRedirectResult().catch(e=>toast('Sign-in failed: '+e.message));
+  firebase.auth().onAuthStateChanged(u=>boot(u));
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;render()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
