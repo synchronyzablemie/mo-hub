@@ -251,6 +251,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .sb .mob{display:none}
 .chip .ses{width:auto!important;min-height:22px!important;padding:0 7px!important;border-radius:99px!important;font-size:11px;font-weight:800;color:var(--mut)!important;border:1.5px solid var(--line)!important;background:var(--surf)!important;margin-left:2px}
 .chip .ses.on{color:var(--on)!important;background:var(--t-duties)!important;border-color:var(--t-duties)!important}
+.chip .tm{width:7.5em;min-height:24px;padding:0 6px;font-size:12px;border-radius:8px;margin-left:2px}
 .chip.dup{border-color:var(--hot);box-shadow:0 0 0 1.5px var(--hot) inset}
 .pts{margin-bottom:16px}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pgrid label span{display:flex;gap:6px;align-items:center}.pgrid label.opd span{color:var(--t-duties)}.pgrid label.mch span{color:var(--t-mch)}.pgrid .i{width:16px;height:16px}
@@ -281,6 +282,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 11 0l2.5-1v10l-2.5 1c-4 2-7-2-11 0"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M8.5 11.6h.01M12 11.6h.01M15.5 11.6h.01" stroke-width="2.6"/></symbol>
@@ -514,7 +516,7 @@ function taskData(d){
 function draft(d){if(!taskDraft[d])taskDraft[d]=JSON.parse(JSON.stringify(taskData(d)));dirty[d]=true;clearTimeout(saveT[d]);saveT[d]=setTimeout(()=>{const t=taskDraft[d];dirty[d]=false;put('tasks',d,{date:d,rows:t.rows,extra:t.extra,pts:t.pts||{}})},800);return taskDraft[d]}
 function waText(d){
   const t=taskData(d),L=['*'+S.cfg.header+'*','📅 '+longD(d)];const pl=zoneLine(d);if(pl)L.push(pl);L.push('');
-  t.rows.forEach(r=>{if(!r.area&&!r.mos.length)return;L.push('*'+(r.area||'Duty')+'*');if(r.mos.length)r.mos.forEach(m=>L.push('• '+nm(m)+(r.ses&&r.ses[m]?' ('+r.ses[m]+')':'')));else L.push('• –');if(r.note)L.push('_'+r.note+'_');L.push('')});
+  t.rows.forEach(r=>{if(!r.area&&!r.mos.length)return;L.push('*'+(r.area||'Duty')+'*');if(r.mos.length)r.mos.forEach(m=>{const x=sesLab(r.ses&&r.ses[m]);L.push('• '+nm(m)+(x?' ('+x+')':''))});else L.push('• –');if(r.note)L.push('_'+r.note+'_');L.push('')});
   if(isLunchDay(d))L.push('*Lunch call:* '+(lunchOn(d)?nm(lunchOn(d)):'–'));
   const off=offList(d);
   if(off.length){L.push('','*Not in clinic today*');Object.entries(TYPES).forEach(([k,ty])=>{const xs=off.filter(x=>x.type===k);if(xs.length){L.push('_'+ty.l+'_');xs.forEach(x=>L.push('• '+nm(x.mo)+(x.title?' ('+x.title+')':'')))}})}
@@ -537,10 +539,11 @@ function ptsHint(d){const t=taskData(d),p=t.pts||{},o=pnum(p.opd),bil=new Set(t.
   const out=[];if(o!=null)out.push(bil?`OPD: ${o} patients for ${bil} MO${bil>1?'s':''} in Bilik, about <b>${Math.round(o/bil)}</b> each`:`OPD: ${o} patients, no MO in Bilik yet`);
   if(z.some(x=>x!=null))out.push(`MCH: ${zt} patients in total`);return out.length?out.join(' · '):'Type today\'s numbers to see the load per MO. They are added to the WhatsApp text.'}
 function lastPts(d,k){const w=pd(d).getDay();const ks=Object.keys(S.tasks).filter(x=>x<d&&pd(x).getDay()===w&&S.tasks[x].pts&&pnum(S.tasks[x].pts[k])!=null).sort();const x=ks.pop();return x?pnum(S.tasks[x].pts[k]):null}
+const sesLab=x=>!x?'':String(x).startsWith('T:')?String(x).slice(2).trim():x;
 function vDuties(){
   const d=taskDate,t=taskData(d),off=new Map(offList(d).map(x=>[x.mo,x.type])),mos=activeMos(d);
-  const half={};t.rows.forEach(r=>r.mos.forEach(m=>{const x=(r.ses||{})[m]||'Full';const h=half[m]||(half[m]={AM:0,PM:0});if(x!=='PM')h.AM++;if(x!=='AM')h.PM++}));
-  const free=mos.filter(m=>!half[m.id]&&!off.has(m.id)),freeAM=mos.filter(m=>half[m.id]&&!half[m.id].AM&&!off.has(m.id)),freePM=mos.filter(m=>half[m.id]&&!half[m.id].PM&&!off.has(m.id));
+  const half={};t.rows.forEach(r=>r.mos.forEach(m=>{const x=(r.ses||{})[m]||'Full';const h=half[m]||(half[m]={AM:0,PM:0,T:0});if(x.startsWith('T:')){h.T++;return}if(x!=='PM')h.AM++;if(x!=='AM')h.PM++}));
+  const free=mos.filter(m=>!half[m.id]&&!off.has(m.id)),freeAM=mos.filter(m=>half[m.id]&&!half[m.id].T&&!half[m.id].AM&&!off.has(m.id)),freePM=mos.filter(m=>half[m.id]&&!half[m.id].T&&!half[m.id].PM&&!off.has(m.id));
   const clash=m=>half[m]&&(half[m].AM>1||half[m].PM>1);
   return hero('duties','Daily duty list','Edit the duties, then copy the text into WhatsApp. Lunch call and leave are added for you. Changes save as you type.')+`
   <div class="row" style="margin:0 0 14px"><button class="ico" data-act="dprev" aria-label="Previous day">${ic('left')}</button><label style="flex:0 1 200px">Date<input type="date" id="tdate" value="${d}"></label><button class="ico" data-act="dnext" aria-label="Next day">${ic('right')}</button><button data-act="dtoday">${ic('caltoday')}Today</button></div>
@@ -548,12 +551,12 @@ function vDuties(){
   ${zonePanel(d)}
   <h3 style="margin-top:0">${ic('clip')}${esc(longD(d))}${S.tasks[d]?'':' <span class="mut">· not saved yet</span>'}</h3>
   ${t.rows.map((r,i)=>`<div class="trow" data-i="${i}"><input data-act="area" value="${esc(r.area)}" aria-label="Duty name"><button class="sm r" data-act="rmrow">${ic('trash')}Remove</button>
-  <div class="chips">${r.mos.map(m=>{const x=(r.ses||{})[m]||'';return `<span class="chip${clash(m)?' dup':''}"${clash(m)?' title="Also in another slot at the same time"':''}>${av(m)}${esc(nm(m))}<button type="button" class="ses${x?' on':''}" data-act="ses" data-mo="${esc(m)}" aria-label="Session for ${esc(nm(m))}: ${x||'full day'}. Tap to change.">${x||'Full'}</button><button data-act="rmmo" data-mo="${esc(m)}" aria-label="Remove ${esc(nm(m))}">${ic('x')}</button></span>`}).join('')}<input data-combo="duty" autocomplete="off" placeholder="+ Type MO name" aria-label="Add MO" style="width:auto;flex:1 1 200px"></div>
+  <div class="chips">${r.mos.map(m=>{const x=(r.ses||{})[m]||'';return `<span class="chip${clash(m)?' dup':''}"${clash(m)?' title="Also in another slot at the same time"':''}>${av(m)}${esc(nm(m))}${x.startsWith('T:')?`<button type="button" class="ses on" data-act="ses" data-mo="${esc(m)}" aria-label="Set time for ${esc(nm(m))}. Tap to go back to full day.">${ic('clock')}</button><input class="tm" data-act="sestime" data-mo="${esc(m)}" value="${esc(x.slice(2))}" placeholder="e.g. 10am–1pm" aria-label="Time for ${esc(nm(m))}">`:`<button type="button" class="ses${x?' on':''}" data-act="ses" data-mo="${esc(m)}" aria-label="Session for ${esc(nm(m))}: ${x||'full day'}. Tap to change.">${x||'Full'}</button>`}<button data-act="rmmo" data-mo="${esc(m)}" aria-label="Remove ${esc(nm(m))}">${ic('x')}</button></span>`}).join('')}<input data-combo="duty" autocomplete="off" placeholder="+ Type MO name" aria-label="Add MO" style="width:auto;flex:1 1 200px"></div>
   <input class="note" data-act="note" value="${esc(r.note)}" placeholder="Note (optional)" aria-label="Note"></div>`).join('')}
   <div class="row"><button class="g" data-act="addrow">${ic('plus')}Add duty</button><button data-act="copyprev">${ic('copy')}Copy from last saved day</button><button data-act="reset">${ic('reset')}Reset to template</button></div>
   <label style="margin-top:14px">Extra message at the end<textarea data-act="extra" style="min-height:80px">${esc(t.extra)}</textarea></label>
   <p class="mut">Not assigned yet: ${free.length?free.map(m=>esc(nm(m.id))).join(', '):'everyone has a duty'}${freeAM.length?`<br>Free in the morning: ${freeAM.map(m=>esc(nm(m.id))).join(', ')}`:''}${freePM.length?`<br>Free in the afternoon: ${freePM.map(m=>esc(nm(m.id))).join(', ')}`:''}</p>
-  <p class="mut" style="font-size:13px">${ic('info')}Tap the Full / AM / PM tag on a name to change the session. A doctor can be in one slot AM and another PM.</p>
+  <p class="mut" style="font-size:13px">${ic('info')}Tap the Full / AM / PM / time tag on a name to change it. A doctor can be in one slot AM and another PM, or at set times (for example a meeting 9–10am, then Bilik 4 from 10am).</p>
   </div><div><h3 style="margin-top:0">${ic('chat')}WhatsApp preview</h3><pre class="wa" id="wa">${esc(waText(d))}</pre><button class="wa" data-act="copywa">${ic('copy')}Copy for WhatsApp</button></div></div>`;
 }
 
@@ -777,7 +780,7 @@ function vFind(){
 function mProfile(id){
   const m=S.mos[id],y=+TODAY.slice(0,4),Ly=lunchYear(y);
   const now=offList(TODAY).filter(x=>x.mo===id);
-  const duty=taskData(TODAY).rows.filter(r=>r.mos.includes(id)).map(r=>r.area+(r.ses&&r.ses[id]?' ('+r.ses[id]+')':''));
+  const duty=taskData(TODAY).rows.filter(r=>r.mos.includes(id)).map(r=>r.area+(sesLab(r.ses&&r.ses[id])?' ('+sesLab(r.ses[id])+')':''));
   const ent=Object.values(S.leaves).filter(L=>L.mo===id&&L.from&&((L.to||L.from)>=y+'-01-01')).sort((a,b)=>a.from.localeCompare(b.from));
   const tot={};ent.forEach(L=>{for(let s=L.from;s<=(L.to||L.from);s=addD(s,1))if(s.startsWith(y+'-')&&isWork(s))tot[L.type]=(tot[L.type]||0)+1});
   const nextLc=[];for(let s=TODAY,k=0;nextLc.length<5&&k<370;k++,s=addD(s,1))if(lunchOn(s)===id)nextLc.push(s);
@@ -826,6 +829,7 @@ function rowIdx(el){const r=el.closest('.trow');return r?+r.dataset.i:-1}
 view.addEventListener('input',e=>{const el=e.target,a=el.dataset.act;if(!a)return;
   if(el.id==='mq'){mq=el.value;const xs=matchMos(mq);if(xs.length===1){selMo=xs[0].id;document.getElementById('mprof').innerHTML=mProfile(selMo)}document.getElementById('mres').innerHTML=mRes();return}
   if(a==='area'||a==='note'){draft(taskDate).rows[rowIdx(el)][a]=el.value;const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate)}
+  if(a==='sestime'){const r=draft(taskDate).rows[rowIdx(el)];r.ses=r.ses||{};r.ses[el.dataset.mo]='T:'+el.value.slice(0,30);const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate);return}
   if(a==='pts'){const t=draft(taskDate);t.pts={...(t.pts||{}),[el.dataset.k]:el.value===''?null:pnum(el.value)};const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate);const hn=document.getElementById('ptshint');if(hn)hn.innerHTML=ptsHint(taskDate);return}
   if(a==='extra'){draft(taskDate).extra=el.value;const w=document.getElementById('wa');if(w)w.textContent=waText(taskDate)}
 });
@@ -881,7 +885,7 @@ async function onAct(e){
   if(a==='rmrow'){draft(taskDate).rows.splice(rowIdx(b),1);render()}
   if(a==='addrow'){draft(taskDate).rows.push({area:'',mos:[],note:''});render()}
   if(a==='rmmo'){const r=draft(taskDate).rows[rowIdx(b)];r.mos=r.mos.filter(m=>m!==b.dataset.mo);if(r.ses)delete r.ses[b.dataset.mo];render()}
-  if(a==='ses'){const r=draft(taskDate).rows[rowIdx(b)],m=b.dataset.mo;r.ses=r.ses||{};const nx={'':'AM',AM:'PM',PM:''}[r.ses[m]||''];if(nx)r.ses[m]=nx;else delete r.ses[m];render()}
+  if(a==='ses'){const r=draft(taskDate).rows[rowIdx(b)],m=b.dataset.mo;r.ses=r.ses||{};const cur=r.ses[m]||'',nx=cur.startsWith('T:')?'':{'':'AM',AM:'PM',PM:'T:'}[cur];if(nx)r.ses[m]=nx;else delete r.ses[m];render();if(nx==='T:')setTimeout(()=>view.querySelector(`.trow[data-i="${rowIdx(b)}"] [data-act=sestime][data-mo="${CSS.escape(m)}"]`)?.focus(),0)}
   if(a==='reset'){const t=draft(taskDate);t.rows=tmplFor(taskDate);render()}
   if(a==='copyprev'){const prev=Object.keys(S.tasks).filter(k=>k<taskDate).sort().pop();if(!prev){toast('No earlier saved day');return}const p=S.tasks[prev],t=draft(taskDate);t.rows=(p.rows||[]).map(r=>({area:r.area,mos:[...(r.mos||[])],note:r.note||'',ses:{...(r.ses||{})}}));t.extra=p.extra||'';render();toast('Copied from '+fmt(prev))}
   if(a==='copywa'){const txt=waText(taskDate);try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp.')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('wa'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Text selected. Press copy on your device.')}}
@@ -898,7 +902,7 @@ function ddShow(el){ddEl=el;const k=el.dataset.combo,ref=k==='lunch'?el.dataset.
   const r=el.getBoundingClientRect();dd.style.left=(r.left+scrollX)+'px';dd.style.top=(r.bottom+scrollY+4)+'px';dd.style.width=Math.min(Math.max(r.width,260),innerWidth-16)+'px';dd.style.display='block'}
 function ddHide(){dd.style.display='none';ddEl=null}
 function ddPick(id){const el=ddEl;if(!el||!S.mos[id])return;const k=el.dataset.combo;ddHide();
-  if(k==='duty'){const off=offList(taskDate).find(x=>x.mo===id);if(off)toast(nm(id)+' is on '+TYPES[off.type].l.toLowerCase()+' that day');const t=draft(taskDate),r=t.rows[rowIdx(el)];if(!r.mos.includes(id)){const prev=t.rows.filter(o=>o!==r&&o.mos.includes(id)).map(o=>(o.ses||{})[id]||'');r.mos.push(id);r.ses=r.ses||{};
+  if(k==='duty'){const off=offList(taskDate).find(x=>x.mo===id);if(off)toast(nm(id)+' is on '+TYPES[off.type].l.toLowerCase()+' that day');const t=draft(taskDate),r=t.rows[rowIdx(el)];if(!r.mos.includes(id)){const prev=t.rows.filter(o=>o!==r&&o.mos.includes(id)).map(o=>(o.ses||{})[id]||'').filter(x=>!x.startsWith('T:'));r.mos.push(id);r.ses=r.ses||{};
     if(prev.length){if(prev.every(x=>x==='AM'))r.ses[id]='PM';else if(prev.every(x=>x==='PM'))r.ses[id]='AM';else toast(nm(id)+(prev.includes('')?' already has a full-day slot.':' already has both AM and PM slots.')+' Tap the tags to set AM or PM.')}}el.value='';el.blur();render()}
   else if(k==='leave'){el.value=S.mos[id].name;el.form.elements.mo.value=id;leaveForm.mo=id}
   else if(k==='req'){el.value=S.mos[id].name;el.form.elements.mo.value=id;reqForm.mo=id}
