@@ -382,10 +382,11 @@ const AVC=['#A84E2A','#5B6C25','#835505','#2F6A70','#7A4570','#6B523E','#993A2B'
 function av(id,big){const m=S.mos[id];if(!m)return '';const w=String(m.name||'').replace(/^dr\.?\s*/i,'').split(/\s+/).filter(x=>x&&!/^(bin|binti|bt|b\.|a\/l|a\/p|s\/o|d\/o|@)$/i.test(x));
   const k=(m.no!=null&&m.no!==''&&isFinite(+m.no))?Math.abs(Math.round(+m.no)):[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
   return `<i class="av${big?' lg':''}" style="background:${AVC[k%AVC.length]}" aria-hidden="true">${esc(((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase())}</i>`}
-const DEF={header:'KK Alor Gajah · MO duty list',areas:['Bilik 1','Bilik 2','Bilik 3','Bilik 4','Bilik 5','Bilik 6','Bilik 7','TB clinic (AM) | Wed','PPD (PM) | Thu','Fundus (AM) | Fri'],weekends:false,closed:'',quota:3,mchPer:2,mchLunch:true,mch:{}};
+const DEF={header:'KK Alor Gajah · MO duty list',areas:['Bilik 1','Bilik 2','Bilik 3','Bilik 4','Bilik 5','Bilik 6','Bilik 7','MCH Zone A','MCH Zone B','MCH Zone C','TB clinic (AM) | Wed','PPD (PM) | Thu','Fundus (AM) | Fri'],weekends:false,closed:'',quota:3,mchPer:2,mchLunch:true,mch:{}};
 const LK='kkag-mo-hub-v1';
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const tmplFor=d=>{const w=WD[pd(d).getDay()];return (S.cfg.areas||[]).map(l=>{const[n,dd]=String(l).split('|');const days=dd?dd.split(/[,\s]+/).filter(Boolean).map(x=>x.slice(0,1).toUpperCase()+x.slice(1,3).toLowerCase()):null;return{n:n.trim(),days}}).filter(x=>x.n&&(!x.days||x.days.includes(w))).map(x=>({area:x.n,mos:[],note:''}))};
+const tmplFor=d=>{const w=WD[pd(d).getDay()];return (S.cfg.areas||[]).map(l=>{const[n,dd]=String(l).split('|');const days=dd?dd.split(/[,\s]+/).filter(Boolean).map(x=>x.slice(0,1).toUpperCase()+x.slice(1,3).toLowerCase()):null;return{n:n.trim(),days}}).filter(x=>x.n&&(!x.days||x.days.includes(w))).map(x=>{const z=x.n.match(/^MCH\s*Zone\s*([ABC])\b/i);const off=new Set(offList(d).map(o=>o.mo));
+  return{area:x.n,mos:z?activeMos(d).filter(m=>m.zone===z[1].toUpperCase()&&!off.has(m.id)).map(m=>m.id):[],note:''}})};
 let S={mos:{},leaves:{},tasks:{},lunch:{},requests:{},cfg:{...DEF}};
 let db=null,mode='connecting',slow=false,loaded={},me=null,myRole=null,isAdmin=false,unsubs=[],members={},joins={},myMo=null,myJoin=null,instEvt=null;
 let stD=TODAY,stF='',reqForm={type:'AL',from:'',to:''},reqMsg='';
