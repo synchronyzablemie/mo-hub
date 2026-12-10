@@ -249,9 +249,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .inclinic{color:var(--t-status);font-weight:700;display:inline-flex;gap:5px;align-items:center}.inclinic .i{width:15px;height:15px}
 .joinf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 4px}
 .sb .mob{display:none}
-.pts{margin-bottom:16px}.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pts{margin-bottom:16px}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pgrid label span{display:flex;gap:6px;align-items:center}.pgrid label.opd span{color:var(--t-duties)}.pgrid label.mch span{color:var(--t-mch)}.pgrid .i{width:16px;height:16px}
-.pgrid input{font-size:20px;font-weight:800}
+.zc{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--surf)}.zc>span{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}.zc.opd>span{color:var(--t-duties)}.zc.mch>span{color:var(--t-mch)}
+.zc b{display:block;font-size:30px;line-height:1.15;font-weight:800}.zc b small{font-size:14px;color:var(--mut);font-weight:700}.zo{display:flex;flex-wrap:wrap;margin-top:4px}.zo .chip{font-size:12px;max-width:100%;overflow:hidden}
 @media(max-width:760px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .portal #tabs{display:none}.portal header{padding-bottom:96px}.portal main{margin-top:-60px;position:relative;z-index:2}
 .cal.avl div:not(.h){min-height:62px}.cal.avl .n.left{color:var(--cr);background:var(--crb)}.cal.avl .n.fl{color:var(--mc);background:var(--mcb)}
@@ -508,7 +509,7 @@ function taskData(d){
 }
 function draft(d){if(!taskDraft[d])taskDraft[d]=JSON.parse(JSON.stringify(taskData(d)));dirty[d]=true;clearTimeout(saveT[d]);saveT[d]=setTimeout(()=>{const t=taskDraft[d];dirty[d]=false;put('tasks',d,{date:d,rows:t.rows,extra:t.extra,pts:t.pts||{}})},800);return taskDraft[d]}
 function waText(d){
-  const t=taskData(d),L=['*'+S.cfg.header+'*','📅 '+longD(d)];const pl=ptsLine(t.pts);if(pl)L.push(pl);L.push('');
+  const t=taskData(d),L=['*'+S.cfg.header+'*','📅 '+longD(d)];const pl=zoneLine(d);if(pl)L.push(pl);L.push('');
   t.rows.forEach(r=>{if(!r.area&&!r.mos.length)return;L.push('*'+(r.area||'Duty')+'*');if(r.mos.length)r.mos.forEach(m=>L.push('• '+nm(m)));else L.push('• –');if(r.note)L.push('_'+r.note+'_');L.push('')});
   if(isLunchDay(d))L.push('*Lunch call:* '+(lunchOn(d)?nm(lunchOn(d)):'–'));
   const off=offList(d);
@@ -516,6 +517,13 @@ function waText(d){
   if(t.extra)L.push('',t.extra);
   return L.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
+const ZONES=[['OPD','OPD'],['A','MCH Zone A'],['B','MCH Zone B'],['C','MCH Zone C']];
+const zoneOf=m=>ZONES.some(z=>z[0]===(m&&m.zone))?m.zone:'OPD';
+function zoneStats(d){const off=new Map(offList(d).map(x=>[x.mo,x]));return ZONES.map(([k,l])=>{const all=activeMos(d).filter(m=>zoneOf(m)===k);return{k,l,all,off:all.filter(m=>off.has(m.id)).map(m=>off.get(m.id)),av:all.filter(m=>!off.has(m.id))}})}
+function zonePanel(d){const Z=zoneStats(d),unset=!allMos().some(m=>m.zone&&m.zone!=='OPD');
+  return `<div class="pts panel"><h3 style="margin:0 0 10px">${ic('users')}Doctors available by zone</h3><div class="pgrid">${Z.map(z=>`<div class="zc ${z.k==='OPD'?'opd':'mch'}"><span>${ic(z.k==='OPD'?'users':'baby')}${esc(z.l)}</span><b>${z.av.length}<small> of ${z.all.length}</small></b>${z.off.length?`<div class="zo">${z.off.map(x=>`<span class="chip ${TYPES[x.type]?.c||''}">${TYPES[x.type]?ic(TYPES[x.type].i):''}${esc(nm(x.mo))}</span>`).join('')}</div>`:`<div class="mut" style="font-size:12.5px">${z.all.length?'Everyone in':'No MOs in this zone'}</div>`}</div>`).join('')}</div>
+  ${unset?`<p class="mut" style="margin:10px 0 0">${ic('info')}Every MO is in OPD for now. Set each MO's zone under <a href="#roster">MOs &amp; settings</a>.</p>`:''}</div>`}
+function zoneLine(d){const Z=zoneStats(d).filter(z=>z.all.length);return Z.length?'👩‍⚕️ Doctors available · '+Z.map(z=>z.l.replace('MCH ','')+' '+z.av.length+'/'+z.all.length).join(' · '):''}
 const PTS=[['opd','OPD','users'],['a','MCH Zone A','baby'],['b','MCH Zone B','baby'],['c','MCH Zone C','baby']];
 const pnum=v=>v===''||v==null||!isFinite(+v)?null:Math.max(0,Math.round(+v));
 function ptsLine(p){p=p||{};const o=pnum(p.opd),z=['a','b','c'].map(k=>pnum(p[k]));if(o==null&&z.every(x=>x==null))return '';
@@ -531,7 +539,7 @@ function vDuties(){
   return hero('duties','Daily duty list','Edit the duties, then copy the text into WhatsApp. Lunch call and leave are added for you. Changes save as you type.')+`
   <div class="row" style="margin:0 0 14px"><button class="ico" data-act="dprev" aria-label="Previous day">${ic('left')}</button><label style="flex:0 1 200px">Date<input type="date" id="tdate" value="${d}"></label><button class="ico" data-act="dnext" aria-label="Next day">${ic('right')}</button><button data-act="dtoday">${ic('caltoday')}Today</button></div>
   <div class="split"><div>
-  <div class="pts panel"><h3 style="margin:0 0 10px">${ic('users')}Patients today</h3><div class="pgrid">${PTS.map(([k,l,i])=>{const lp=lastPts(d,k);return `<label class="${k==='opd'?'opd':'mch'}"><span>${ic(i)}${l}</span><input type="number" min="0" inputmode="numeric" data-act="pts" data-k="${k}" value="${esc(pnum(t.pts[k])??'')}" placeholder="${lp!=null?'last '+WD[pd(d).getDay()]+': '+lp:'0'}"></label>`}).join('')}</div><p class="mut" id="ptshint" style="margin:10px 0 0">${ptsHint(d)}</p></div>
+  ${zonePanel(d)}
   <h3 style="margin-top:0">${ic('clip')}${esc(longD(d))}${S.tasks[d]?'':' <span class="mut">· not saved yet</span>'}</h3>
   ${t.rows.map((r,i)=>`<div class="trow" data-i="${i}"><input data-act="area" value="${esc(r.area)}" aria-label="Duty name"><button class="sm r" data-act="rmrow">${ic('trash')}Remove</button>
   <div class="chips">${r.mos.map(m=>`<span class="chip">${av(m)}${esc(nm(m))}<button data-act="rmmo" data-mo="${esc(m)}" aria-label="Remove ${esc(nm(m))}">${ic('x')}</button></span>`).join('')}<input data-combo="duty" autocomplete="off" placeholder="+ Type MO name" aria-label="Add MO" style="width:auto;flex:1 1 200px"></div>
@@ -789,8 +797,8 @@ function vMembers(){const list=Object.entries(members).sort((a,b)=>a[0].localeCo
 function vRoster(){
   const c=S.cfg;
   return hero('roster','MOs &amp; settings','The number sets the order. "Short name" is what shows in lists and WhatsApp. Set an end date when an MO transfers out, so their history stays.')+`
-  <div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>No.</th><th>Full name</th><th>Short name</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>
-  ${allMos().map(m=>`<tr><td style="width:88px"><input type="number" data-act="mo" data-f="no" data-id="${esc(m.id)}" value="${esc(m.no??'')}" aria-label="Number"></td><td><input data-act="mo" data-f="name" data-id="${esc(m.id)}" value="${esc(m.name)}" aria-label="Full name"></td><td><input data-act="mo" data-f="short" data-id="${esc(m.id)}" value="${esc(m.short||'')}" placeholder="${esc(shortName(m.name))}" aria-label="Short name"></td><td><input type="date" data-act="mo" data-f="start" data-id="${esc(m.id)}" value="${esc(m.start||'')}" aria-label="Start"></td><td><input type="date" data-act="mo" data-f="end" data-id="${esc(m.id)}" value="${esc(m.end||'')}" aria-label="End"></td><td><button class="sm r" data-act="del" data-c="mos" data-id="${esc(m.id)}">${ic('trash')}Delete</button></td></tr>`).join('')}
+  <div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>No.</th><th>Full name</th><th>Short name</th><th>Zone</th><th>Start</th><th>End</th><th></th></tr></thead><tbody>
+  ${allMos().map(m=>`<tr><td style="width:88px"><input type="number" data-act="mo" data-f="no" data-id="${esc(m.id)}" value="${esc(m.no??'')}" aria-label="Number"></td><td><input data-act="mo" data-f="name" data-id="${esc(m.id)}" value="${esc(m.name)}" aria-label="Full name"></td><td><input data-act="mo" data-f="short" data-id="${esc(m.id)}" value="${esc(m.short||'')}" placeholder="${esc(shortName(m.name))}" aria-label="Short name"></td><td><select data-act="mo" data-f="zone" data-id="${esc(m.id)}" aria-label="Zone">${ZONES.map(([k,l])=>`<option value="${k}"${zoneOf(m)===k?' selected':''}>${l}</option>`).join('')}</select></td><td><input type="date" data-act="mo" data-f="start" data-id="${esc(m.id)}" value="${esc(m.start||'')}" aria-label="Start"></td><td><input type="date" data-act="mo" data-f="end" data-id="${esc(m.id)}" value="${esc(m.end||'')}" aria-label="End"></td><td><button class="sm r" data-act="del" data-c="mos" data-id="${esc(m.id)}">${ic('trash')}Delete</button></td></tr>`).join('')}
   </tbody></table></div>
   <form id="moform" class="row" style="margin-top:12px"><label style="flex:0 0 90px">No.<input type="number" name="no"></label><label style="flex:1 1 260px">Full name<input name="name" required placeholder="Dr. …"></label><button class="pri">${ic('userplus')}Add MO</button></form>
   <details style="margin-top:12px"><summary>${ic('list')}Add several MOs at once</summary>
