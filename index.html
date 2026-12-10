@@ -256,7 +256,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pts{margin-bottom:16px}.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pgrid label span{display:flex;gap:6px;align-items:center}.pgrid label.opd span{color:var(--t-duties)}.pgrid label.mch span{color:var(--t-mch)}.pgrid .i{width:16px;height:16px}
 .zc{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--surf)}.zc>span{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}.zc.opd>span{color:var(--t-duties)}.zc.mch>span{color:var(--t-mch)}
-.zc b{display:block;font-size:30px;line-height:1.15;font-weight:800}.zc b small{font-size:14px;color:var(--mut);font-weight:700}.zo{display:flex;flex-wrap:wrap;margin-top:4px}.zo .chip{font-size:12px;max-width:100%;overflow:hidden}
+.ap{display:flex;gap:14px;margin:2px 0}.zc .ap b{display:flex;align-items:baseline;gap:4px;font-size:30px;line-height:1.15;font-weight:800}.zc .ap b small{font-size:13px;color:var(--mut);font-weight:800}.zo{display:flex;flex-wrap:wrap;margin-top:4px}.zo .chip{font-size:12px;max-width:100%;overflow:hidden}
 @media(max-width:760px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .portal #tabs{display:none}.portal header{padding-bottom:96px}.portal main{margin-top:-60px;position:relative;z-index:2}
 .cal.avl div:not(.h){min-height:62px}.cal.avl .n.left{color:var(--cr);background:var(--crb)}.cal.avl .n.fl{color:var(--mc);background:var(--mcb)}
@@ -526,10 +526,16 @@ function waText(d){
 const ZONES=[['OPD','OPD'],['A','MCH Zone A'],['B','MCH Zone B'],['C','MCH Zone C']];
 const zoneOf=m=>ZONES.some(z=>z[0]===(m&&m.zone))?m.zone:'OPD';
 function zoneStats(d){const off=new Map(offList(d).map(x=>[x.mo,x]));return ZONES.map(([k,l])=>{const all=activeMos(d).filter(m=>zoneOf(m)===k);return{k,l,all,off:all.filter(m=>off.has(m.id)).map(m=>off.get(m.id)),av:all.filter(m=>!off.has(m.id))}})}
-function zonePanel(d){const Z=zoneStats(d),unset=!allMos().some(m=>m.zone&&m.zone!=='OPD');
-  return `<div class="pts panel"><h3 style="margin:0 0 10px">${ic('users')}Doctors available by zone</h3><div class="pgrid">${Z.map(z=>`<div class="zc ${z.k==='OPD'?'opd':'mch'}"><span>${ic(z.k==='OPD'?'users':'baby')}${esc(z.l)}</span><b>${z.av.length}<small> of ${z.all.length}</small></b>${z.off.length?`<div class="zo">${z.off.map(x=>`<span class="chip ${TYPES[x.type]?.c||''}">${TYPES[x.type]?ic(TYPES[x.type].i):''}${esc(nm(x.mo))}</span>`).join('')}</div>`:`<div class="mut" style="font-size:12.5px">${z.all.length?'Everyone in':'No MOs in this zone'}</div>`}</div>`).join('')}</div>
-  ${unset?`<p class="mut" style="margin:10px 0 0">${ic('info')}Every MO is in OPD for now. Set each MO's zone under <a href="#roster">MOs &amp; settings</a>.</p>`:''}</div>`}
-function zoneLine(d){const Z=zoneStats(d).filter(z=>z.all.length);return Z.length?'👩‍⚕️ Doctors available · '+Z.map(z=>z.l.replace('MCH ','')+' '+z.av.length+'/'+z.all.length).join(' · '):''}
+const slotZone=a=>{const z=String(a||'').match(/zone\s*([abc])\b/i);return z?z[1].toUpperCase():/bilik|opd/i.test(a)?'OPD':null};
+function dutyCount(d){const t=taskData(d),c={};ZONES.forEach(([k])=>c[k]={AM:new Set(),PM:new Set(),T:new Set()});
+  t.rows.forEach(r=>{const z=slotZone(r.area);if(!z)return;r.mos.forEach(m=>{const x=(r.ses||{})[m]||'';if(x.startsWith('T:'))c[z].T.add(m);else{if(x!=='PM')c[z].AM.add(m);if(x!=='AM')c[z].PM.add(m)}})});
+  for(const k in c)c[k].T.forEach(m=>{if(c[k].AM.has(m)&&c[k].PM.has(m))c[k].T.delete(m)});return c}
+function zonePanel(d){const Z=zoneStats(d),C=dutyCount(d),unset=!allMos().some(m=>m.zone&&m.zone!=='OPD');
+  return `<div class="pts panel"><h3 style="margin:0 0 4px">${ic('users')}Doctors on duty by zone</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Counted from the duty list below: Bilik slots count as OPD, "MCH Zone A/B/C" slots as each zone. A doctor in a meeting or other slot is not counted.</p><div class="pgrid">${Z.map(z=>{const c=C[z.k];return `<div class="zc ${z.k==='OPD'?'opd':'mch'}"><span>${ic(z.k==='OPD'?'users':'baby')}${esc(z.l)}</span>
+  <div class="ap"><b><small>AM</small>${c.AM.size}</b><b><small>PM</small>${c.PM.size}</b></div>${c.T.size?`<div class="mut" style="font-size:12.5px">+${c.T.size} at set times</div>`:''}
+  <div class="mut" style="font-size:12.5px">${z.all.length?`Home zone: ${z.av.length} of ${z.all.length} in clinic`:'No MOs set to this zone'}</div>${z.off.length?`<div class="zo">${z.off.map(x=>`<span class="chip ${TYPES[x.type]?.c||''}">${TYPES[x.type]?ic(TYPES[x.type].i):''}${esc(nm(x.mo))}</span>`).join('')}</div>`:''}</div>`}).join('')}</div>
+  ${unset?`<p class="mut" style="margin:10px 0 0">${ic('info')}Set each MO's home zone under <a href="#roster">MOs &amp; settings</a> so the "in clinic" numbers and the MCH slots fill in.</p>`:''}</div>`}
+function zoneLine(d){const C=dutyCount(d),Z=ZONES.filter(([k])=>C[k].AM.size||C[k].PM.size||C[k].T.size);return Z.length?'👩‍⚕️ On duty · '+Z.map(([k,l])=>l.replace('MCH ','')+' AM '+C[k].AM.size+' / PM '+C[k].PM.size+(C[k].T.size?' (+'+C[k].T.size+' part-time)':'')).join(' · '):''}
 const PTS=[['opd','OPD','users'],['a','MCH Zone A','baby'],['b','MCH Zone B','baby'],['c','MCH Zone C','baby']];
 const pnum=v=>v===''||v==null||!isFinite(+v)?null:Math.max(0,Math.round(+v));
 function ptsLine(p){p=p||{};const o=pnum(p.opd),z=['a','b','c'].map(k=>pnum(p[k]));if(o==null&&z.every(x=>x==null))return '';
